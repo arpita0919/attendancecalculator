@@ -2,6 +2,8 @@
 
 A Frutiger Aero–styled student attendance calculator (Next.js App Router + TypeScript + Tailwind CSS 4).
 
+**Live:** [attendancecalculator-six.vercel.app](https://attendancecalculator-six.vercel.app)
+
 It reads a screenshot or photo of your **timetable** and your **ERP attendance page** — entirely in your browser,
 with no account, API key or server — lets you fix anything it misread, and then tells you:
 
@@ -13,6 +15,8 @@ Everything is stored in `localStorage`; use Export / Import JSON on the Upload &
 The app is fully static (no API routes).
 
 ## Run it
+
+Needs Node.js 20.9 or newer.
 
 ```bash
 npm install
