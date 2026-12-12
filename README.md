@@ -73,13 +73,13 @@ npm run lint
 
 ## Artwork
 
-The UI is skinned with the images in `reference:/` (the Bliss wallpaper and two sticker-collage sheets).
+The UI is skinned with the images in `reference/` (the Bliss wallpaper and two sticker-collage sheets; kept locally, not committed).
 `scripts/slice-reference.py` cuts every sticker/widget into its own transparent PNG under
 `public/reference/elements/` (75 elements, plus blanked versions of the Winamp, Sound Recorder and "Window"
 dialogs so live text can sit on them). Re-run it after changing the sheets:
 
 ```bash
-python3 scripts/slice-reference.py "reference:" public/reference
+python3 scripts/slice-reference.py reference public/reference
 ```
 
 `lib/assets.ts` lists every element with its size and whether it is pixel art (`image-rendering: pixelated`) or glossy (smooth).
