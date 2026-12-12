@@ -97,8 +97,12 @@ With `A` attended, `T` conducted and `P` the target as a decimal (lab slots coun
 | --- | --- |
 | `lib/attendance.ts` | formulas, calendar walk, recovery planner, skip advisor, simulator, fuzzy subject matching |
 | `lib/store.tsx` | `localStorage` store, JSON import/export with schema validation |
+| `lib/types.ts`, `lib/sample.ts` | app state types (timetable slots, subjects, settings); sample and empty states |
+| `lib/buddy.ts`, `lib/streak.ts`, `lib/tips.ts` | MSN buddy mood per subject, Present/Absent streak (own `localStorage` key), the cat mascot's tips |
+| `lib/sim.tsx` | what-if simulator state (up to 8 weeks ahead) |
+| `lib/assets.ts` | generated list of artwork elements (see Artwork) |
 | `lib/timetableOcr.ts`, `lib/erpOcr.ts`, `lib/ocrLayout.ts` | pure OCR parsers: timetable grid → draft, ERP table → counts + subject matching, shared geometry |
-| `lib/ocrImage.ts`, `lib/image.ts`, `lib/ocr.ts` | image clean-up + grid probe, image loading, lazy Tesseract wrapper (page and single-line readers) |
+| `lib/ocrImage.ts`, `lib/image.ts`, `lib/ocr.ts`, `lib/ocrWorker.ts` | image clean-up + grid probe, image loading, lazy Tesseract wrapper (page and single-line readers), worker lifecycle guard so a cancelled scan can't hang |
 | `lib/gridDetect.ts`, `lib/gridColour.ts`, `lib/cellImage.ts`, `lib/subjectSnap.ts`, `lib/gridScan.ts`, `lib/colourGrid.ts`, `lib/timetableScan.ts` | colour-coded grid scanning: lines → cells → colours → per-cell OCR → colour groups → grid |
 | `components/aero/*` | glass windows, gel buttons, liquid tubes, taskbar + WMP target slider, desktop (bin, cat, eco orb) |
 | `components/retro/*` | Help Topics frame, Purrr bunk dialog, Window reset dialog, Winamp meter, Sound Recorder streak |
