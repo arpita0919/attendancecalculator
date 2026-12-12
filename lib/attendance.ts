@@ -569,11 +569,36 @@ function isAbbreviation(short: string, longWords: string[]): boolean {
   return true;
 }
 
+const NUMERAL_RE = /^(?:[ivx]{1,4}|\d{1,2})$/;
+
+/** "eng comm" ⇄ "english communication", "engg maths" ⇄ "engineering mathematics": each word shortened in place. */
+function isWordwiseShortening(shortWords: string[], longWords: string[]): boolean {
+  const sw = shortWords.filter((w) => !STOP.has(w));
+  const lw = longWords.filter((w) => !STOP.has(w));
+  if (sw.length < 2 || sw.length !== lw.length || sw.join("") === lw.join("")) return false;
+  return sw.every((w, i) => {
+    const l = lw[i];
+    if (w[0] !== l[0] || w.length > l.length) return false;
+    let j = 0;
+    for (const ch of l) if (ch === w[j]) j++;
+    return j === w.length;
+  });
+}
+
 export function nameSimilarity(a: string, b: string): number {
   const na = normalizeName(a);
   const nb = normalizeName(b);
   if (!na || !nb) return 0;
   if (na === nb) return 1;
+  // Numbered courses: "EM-III" ⇄ "Engineering Mathematics III" compare by their stems; "Maths II" ≠ "Maths III".
+  const ta = na.split(" ");
+  const tb = nb.split(" ");
+  const la = ta[ta.length - 1];
+  const lb = tb[tb.length - 1];
+  if (ta.length > 1 && tb.length > 1 && NUMERAL_RE.test(la) && NUMERAL_RE.test(lb)) {
+    const stem = nameSimilarity(ta.slice(0, -1).join(" "), tb.slice(0, -1).join(" "));
+    return la === lb ? stem * 0.98 : stem * 0.5;
+  }
   const labPenalty = LAB_RE.test(na) !== LAB_RE.test(nb) ? 0.6 : 1;
   const ca = na.replace(LAB_RE, " ").trim();
   const cb = nb.replace(LAB_RE, " ").trim();
@@ -584,6 +609,7 @@ export function nameSimilarity(a: string, b: string): number {
   let score = 0;
   if (ja === jb) score = 0.97;
   else if ((wa.length === 1 && isAbbreviation(ja, wb)) || (wb.length === 1 && isAbbreviation(jb, wa))) score = 0.9;
+  else if (isWordwiseShortening(ja.length <= jb.length ? wa : wb, ja.length <= jb.length ? wb : wa)) score = 0.88;
   else {
     const sa = new Set(wa.filter((w) => !STOP.has(w)));
     const sb = new Set(wb.filter((w) => !STOP.has(w)));

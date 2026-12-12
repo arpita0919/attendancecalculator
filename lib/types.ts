@@ -37,26 +37,6 @@ export interface AppState {
   updatedAt: string | null;
 }
 
-/** What the vision API returns for each upload type. */
-export interface ParsedTimetable {
-  type: "timetable";
-  entries: Omit<TimetableSlot, "id">[];
-  notes: string | null;
-}
-
-export interface ParsedErp {
-  type: "erp_attendance";
-  subjects: {
-    subject: string;
-    attended: number;
-    total: number;
-    currentPercentage: number | null;
-  }[];
-  notes: string | null;
-}
-
-export type ParseResult = ParsedTimetable | ParsedErp;
-
 export type ViewId = "dashboard" | "upload" | "timetable" | "recovery" | "skip";
 
 export type SimChoice = "attend" | "skip" | "cancelled";

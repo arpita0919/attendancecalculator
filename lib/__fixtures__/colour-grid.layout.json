@@ -1,0 +1,239 @@
+{
+ "_about": "Layout of the rendered colour-coded timetable the OCR fixtures came from, in OCR pixel coordinates (2000px wide). Used by the fake GridProbe in tests.",
+ "headerTop": 125.0,
+ "colx": [
+  58.3,
+  225.0,
+  421.7,
+  618.3,
+  815.0,
+  1011.7,
+  1083.3,
+  1280.0,
+  1476.7,
+  1673.3,
+  1870.0
+ ],
+ "rowy": [
+  223.3,
+  348.3,
+  473.3,
+  598.3,
+  723.3,
+  848.3,
+  973.3
+ ],
+ "lunchCol": 5,
+ "cells": [
+  {
+   "row": 0,
+   "c0": 1,
+   "c1": 2,
+   "fill": "#cfe8ff"
+  },
+  {
+   "row": 0,
+   "c0": 2,
+   "c1": 3,
+   "fill": "#d6f5d6"
+  },
+  {
+   "row": 0,
+   "c0": 3,
+   "c1": 4,
+   "fill": "#fff3b0"
+  },
+  {
+   "row": 0,
+   "c0": 4,
+   "c1": 5,
+   "fill": "#ffd9c2"
+  },
+  {
+   "row": 0,
+   "c0": 6,
+   "c1": 9,
+   "fill": "#a9e8a9"
+  },
+  {
+   "row": 1,
+   "c0": 1,
+   "c1": 2,
+   "fill": "#d6f5d6"
+  },
+  {
+   "row": 1,
+   "c0": 2,
+   "c1": 3,
+   "fill": "#cfe8ff"
+  },
+  {
+   "row": 1,
+   "c0": 3,
+   "c1": 4,
+   "split": true
+  },
+  {
+   "row": 1,
+   "c0": 4,
+   "c1": 5,
+   "fill": "#fff3b0"
+  },
+  {
+   "row": 1,
+   "c0": 6,
+   "c1": 7,
+   "fill": "#e6dcff"
+  },
+  {
+   "row": 1,
+   "c0": 7,
+   "c1": 8,
+   "fill": "#ffd6e7"
+  },
+  {
+   "row": 1,
+   "c0": 8,
+   "c1": 10,
+   "fill": "#a6d2ff"
+  },
+  {
+   "row": 2,
+   "c0": 1,
+   "c1": 2,
+   "fill": "#ffd9c2"
+  },
+  {
+   "row": 2,
+   "c0": 2,
+   "c1": 3,
+   "fill": "#fff3b0"
+  },
+  {
+   "row": 2,
+   "c0": 3,
+   "c1": 4,
+   "fill": "#e6dcff"
+  },
+  {
+   "row": 2,
+   "c0": 4,
+   "c1": 5,
+   "fill": "#ffd6e7"
+  },
+  {
+   "row": 2,
+   "c0": 6,
+   "c1": 8,
+   "fill": "#ffe680"
+  },
+  {
+   "row": 2,
+   "c0": 8,
+   "c1": 9,
+   "fill": "#d6f5d6"
+  },
+  {
+   "row": 2,
+   "c0": 9,
+   "c1": 10,
+   "fill": "#f2f2f2"
+  },
+  {
+   "row": 3,
+   "c0": 1,
+   "c1": 2,
+   "fill": "#ffd6e7"
+  },
+  {
+   "row": 3,
+   "c0": 2,
+   "c1": 3,
+   "split": true
+  },
+  {
+   "row": 3,
+   "c0": 3,
+   "c1": 4,
+   "fill": "#ffd9c2"
+  },
+  {
+   "row": 3,
+   "c0": 4,
+   "c1": 5,
+   "fill": "#e6dcff"
+  },
+  {
+   "row": 3,
+   "c0": 6,
+   "c1": 9,
+   "fill": "#ffb3cf"
+  },
+  {
+   "row": 3,
+   "c0": 9,
+   "c1": 10,
+   "fill": "#eeeeee"
+  },
+  {
+   "row": 4,
+   "c0": 1,
+   "c1": 2,
+   "fill": "#fff3b0"
+  },
+  {
+   "row": 4,
+   "c0": 2,
+   "c1": 3,
+   "fill": "#ffd6e7"
+  },
+  {
+   "row": 4,
+   "c0": 3,
+   "c1": 4,
+   "fill": "#cfe8ff"
+  },
+  {
+   "row": 4,
+   "c0": 4,
+   "c1": 5,
+   "fill": "#d6f5d6"
+  },
+  {
+   "row": 4,
+   "c0": 6,
+   "c1": 7,
+   "fill": "#ffd9c2"
+  },
+  {
+   "row": 4,
+   "c0": 7,
+   "c1": 8,
+   "fill": "#e6dcff"
+  },
+  {
+   "row": 5,
+   "c0": 1,
+   "c1": 2,
+   "fill": "#e6dcff"
+  },
+  {
+   "row": 5,
+   "c0": 2,
+   "c1": 3,
+   "fill": "#ffd9c2"
+  },
+  {
+   "row": 5,
+   "c0": 3,
+   "c1": 4,
+   "fill": "#d9f4f4"
+  },
+  {
+   "row": 5,
+   "c0": 4,
+   "c1": 5,
+   "fill": "#d9f4f4"
+  }
+ ]
+}

@@ -2,24 +2,74 @@
 
 A Frutiger Aero–styled student attendance calculator (Next.js App Router + TypeScript + Tailwind CSS 4).
 
-It reads a screenshot of your **timetable** and your **ERP attendance page** with a vision model, lets you fix
-anything it misread, and then tells you:
+It reads a screenshot or photo of your **timetable** and your **ERP attendance page** — entirely in your browser,
+with no account, API key or server — lets you fix anything it misread, and then tells you:
 
 - how many lectures you need (and on which calendar date you'll be back at target),
 - a day-by-day **recovery checklist** that walks your real timetable forward (skipping Sundays, optional Saturdays and your holidays),
 - **safe bunk days**, the **safest individual lectures to skip**, and a live **what-if simulator**.
 
 Everything is stored in `localStorage`; use Export / Import JSON on the Upload & Setup screen to back it up.
+The app is fully static (no API routes).
 
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # add ANTHROPIC_API_KEY to enable screenshot reading
 npm run dev
 ```
 
-No key? Use **Load sample data** or **Enter data by hand**: every feature except screenshot reading works without one.
+No screenshot handy? Use **Load sample data** or **Enter data by hand**.
+
+## Scanning images (free, on-device)
+
+Both upload cards run [Tesseract.js](https://github.com/naptha/tesseract.js) in a Web Worker. Images are never uploaded.
+
+1. **Clean-up** — `lib/image.ts › prepareForOcr` downscales to ~2000 px wide; `lib/ocrImage.ts` greyscales,
+   applies an adaptive threshold (handles shadows, and white text on dark header bars), and erases table rules,
+   which otherwise stop Tesseract reading ruled grids. It also builds a **grid probe** from the pixels: where the
+   vertical/horizontal rules are, each cell's fill colour, and diagonal lines.
+2. **OCR** — `lib/ocr.ts` dynamically imports `tesseract.js` the first time a scan starts and reports progress.
+   The worker, WASM core and English model are served from `public/tesseract/`, copied from `node_modules` by
+   `scripts/copy-tesseract-assets.mjs` (runs before `dev` and `build`; git-ignored), so no CDN is contacted.
+   Timetables use sparse-text segmentation (isolated words in a grid); ERP tables use single-block.
+3. **Parsing** — pure, unit-tested functions place words by their bounding boxes rather than reading lines:
+   - `lib/timetableOcr.ts`: columns from the header (period numbers with the times under them, or time ranges;
+     a missing period is re-inserted and its time inferred from its neighbours), rows from the day labels' positions
+     (unreadable labels inferred from the row rhythm). Multi-line cells become text blocks; "(Lab)" blocks spanning
+     2–3 periods become one weighted class (the probe confirms the span: no rule between periods, same colour);
+     diagonally split cells are flagged with both subjects; shaded cells with no readable text are flagged.
+     Also handles days-as-columns and list layouts.
+   - `lib/erpOcr.ts`: finds the #, Study Period, Course Name, Group Name, Teacher Name, Lecture Attended,
+     Lecture Delivered, Percentage columns by their headings and the empty gutters between them; joins wrapped
+     course names; skips N/A and totals rows; checks attended ≤ delivered and that the percentage matches
+     within 1 point, suggesting the likely misread digit when it doesn't.
+   - `lib/ocrLayout.ts`: shared geometry (deskew, lines, cells).
+4. **Colour-coded grids** (aSc Timetables exports and similar) take a cell-by-cell path instead
+   (`lib/timetableScan.ts`), falling back to the steps above when no ruled grid is found (e.g. tilted photos):
+   - `lib/gridDetect.ts` finds the table's horizontal/vertical lines from the rule maps; a line missing inside a
+     row means a merged block (a lab over 2–3 periods). Rows map to days, columns to periods (times read from the
+     header row; days across the top are supported too).
+   - `lib/gridColour.ts` samples each cell's fill (text ignored), detects two-colour split cells (diagonal,
+     horizontal or vertical divider) and clusters cells by colour.
+   - `lib/cellImage.ts` crops each cell (or each half of a split cell), upscales 3×, greyscales, applies an Otsu
+     threshold and cuts out the subject's text line; `lib/gridScan.ts` reads it with Tesseract's single-line mode
+     (re-reading at 1× when confidence is low).
+   - `lib/subjectSnap.ts` restricts reads to A–Z ( ) - after OCR (Tesseract's own whitelist drops spaces and
+     zeroes its confidence) and snaps them to the closest known subject code by edit distance.
+   - `lib/colourGrid.ts` groups cells by colour with a voted OCR guess. The user answers "Which subject is this
+     colour?" once per colour; every cell is filled from that, adjacent same-colour cells become one
+     multi-period class, and the result opens in the editable review grid.
+5. **Review** — nothing is saved until you press Save. The timetable opens as an editable day × period grid;
+   the ERP table as an editable list where each course is fuzzy-matched to an existing subject
+   ("Structured Programming Concepts" → "SPC"); unsure matches must be confirmed. Saving goes through the existing
+   store (`replaceData` for the timetable, `setSubjects` for attendance counts).
+
+```bash
+npm test          # vitest: parsers (fixtures are real Tesseract output), grid detection, colour clustering, snapping
+npm run typecheck
+npm run lint
+```
 
 ## Artwork
 
@@ -47,7 +97,9 @@ With `A` attended, `T` conducted and `P` the target as a decimal (lab slots coun
 | --- | --- |
 | `lib/attendance.ts` | formulas, calendar walk, recovery planner, skip advisor, simulator, fuzzy subject matching |
 | `lib/store.tsx` | `localStorage` store, JSON import/export with schema validation |
-| `app/api/parse-image/route.ts` | `POST { type: "timetable" \| "erp_attendance", image (base64), mediaType }` → strict JSON via Claude structured outputs |
+| `lib/timetableOcr.ts`, `lib/erpOcr.ts`, `lib/ocrLayout.ts` | pure OCR parsers: timetable grid → draft, ERP table → counts + subject matching, shared geometry |
+| `lib/ocrImage.ts`, `lib/image.ts`, `lib/ocr.ts` | image clean-up + grid probe, image loading, lazy Tesseract wrapper (page and single-line readers) |
+| `lib/gridDetect.ts`, `lib/gridColour.ts`, `lib/cellImage.ts`, `lib/subjectSnap.ts`, `lib/gridScan.ts`, `lib/colourGrid.ts`, `lib/timetableScan.ts` | colour-coded grid scanning: lines → cells → colours → per-cell OCR → colour groups → grid |
 | `components/aero/*` | glass windows, gel buttons, liquid tubes, taskbar + WMP target slider, desktop (bin, cat, eco orb) |
 | `components/retro/*` | Help Topics frame, Purrr bunk dialog, Window reset dialog, Winamp meter, Sound Recorder streak |
-| `components/views/*` | Dashboard, Upload & Setup (+ review modal), Timetable, Recovery Plan, Skip Advisor |
+| `components/views/*` | Dashboard, Upload & Setup (+ manual editor, timetable scan grid, ERP review), Timetable, Recovery Plan, Skip Advisor |
