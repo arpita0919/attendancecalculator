@@ -8,6 +8,7 @@ import {
   isSampleSlot,
   isSampleSubject,
   normalizeState,
+  ownClassCount,
   ownSubjects,
   planTimetableSave,
   splitStoredCodes,
@@ -272,5 +273,15 @@ describe("sample cleanup: sample subjects whose counts drifted (the Web Technolo
     expect(matchCourses([{ course: "Web Technologies Lab" }], state.subjects, state.slots)[0].subjectId).toBeNull();
     const own = [sub("Web Technologies Lab", 19, 21, { own: true })];
     expect(matchCourses([{ course: "Web Technologies Lab" }], own, realSlots)[0].subjectId).toBe(own[0].id);
+  });
+});
+
+describe("asking before a scan replaces the timetable", () => {
+  it("counts only the user's own classes — replacing the sample needs no warning", () => {
+    expect(ownClassCount(sampleState().slots)).toBe(0);
+    expect(ownClassCount(legacySample().slots)).toBe(0);
+    expect(ownClassCount([slot("SPC"), slot("COA", "Tue")])).toBe(2);
+    expect(ownClassCount([...sampleState().slots, slot("SPC", "Sat")])).toBe(1);
+    expect(ownClassCount([])).toBe(0);
   });
 });

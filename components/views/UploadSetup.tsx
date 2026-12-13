@@ -3,16 +3,18 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { uid } from "@/lib/attendance";
-import { ownSubjects as ownSubjectsOf, planTimetableSave, withoutOrphans, type SavePlan } from "@/lib/dataMerge";
+import { ownClassCount, ownSubjects as ownSubjectsOf, planTimetableSave, withoutOrphans, type SavePlan } from "@/lib/dataMerge";
 import type { ErpParse } from "@/lib/erpOcr";
 import { isImageFile, prepareForOcr, type OcrImage } from "@/lib/image";
 import type { OcrProgress } from "@/lib/ocr";
+import type { TimetableSlot } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { GelButton } from "../aero/GelButton";
 import { Art } from "../aero/Art";
 import { useDesk } from "../aero/Desktop";
 import { useToast } from "../aero/Toast";
 import { Window } from "../aero/Window";
+import { ConfirmReplaceTimetable } from "./ConfirmReplaceTimetable";
 import { DroppedSubjects } from "./DroppedSubjects";
 import { ReviewModal, type DraftSubject } from "./ReviewModal";
 import type { ScannedTimetable } from "./ScanTimetable";
@@ -61,6 +63,8 @@ export function UploadSetup() {
   const [review, setReview] = useState<{ subjects: DraftSubject[]; title: string } | null>(null);
   /** A timetable save waiting on "Remove" / "Keep" for subjects it dropped. */
   const [pending, setPending] = useState<{ plan: SavePlan; message: SaveMessage } | null>(null);
+  /** A scanned timetable waiting for "Are you sure?" before it replaces the user's classes. */
+  const [confirmScan, setConfirmScan] = useState<Omit<TimetableSlot, "id">[] | null>(null);
   const jobs = useRef<Partial<Record<Kind, { cancel: () => void }>>>({});
   /** The scan that currently owns each card; a second click while one runs is ignored. */
   const running = useRef<Partial<Record<Kind, symbol>>>({});
@@ -122,6 +126,15 @@ export function UploadSetup() {
     setPending(null);
     const text = message(subjects.length, plan.slots.length);
     toast(plan.sampleCleared ? `${text} Sample data cleared.` : text, "success");
+  };
+
+  /** Saves a scanned timetable: keeps attendance counts, adds new subjects at 0/0, clears any sample data. */
+  const saveScan = (entries: Omit<TimetableSlot, "id">[]) => {
+    const plan = planTimetableSave(state, null, entries.map((e) => ({ ...e, id: uid() })));
+    setConfirmScan(null);
+    setTimetable({ scan: null, open: false });
+    setCards((c) => ({ ...c, timetable: idle }));
+    commitTimetable(plan, (_, n) => `Saved ${n} ${n === 1 ? "class" : "classes"} from your timetable.`);
   };
 
   const openManual = () =>
@@ -323,13 +336,15 @@ export function UploadSetup() {
             openManual();
           }}
           onSave={(entries) => {
-            // Keep your attendance counts, add new subjects at 0/0, clear any sample data.
-            const plan = planTimetableSave(state, null, entries.map((e) => ({ ...e, id: uid() })));
-            setTimetable({ scan: null, open: false });
-            setCards((c) => ({ ...c, timetable: idle }));
-            commitTimetable(plan, (_, n) => `Saved ${n} ${n === 1 ? "class" : "classes"} from your timetable.`);
+            // Ask first if this would replace classes the user added; replacing the sample needs no warning.
+            if (ownClassCount(state.slots) > 0) setConfirmScan(entries);
+            else saveScan(entries);
           }}
         />
+      )}
+
+      {confirmScan && (
+        <ConfirmReplaceTimetable current={ownClassCount(state.slots)} incoming={confirmScan.length} onConfirm={() => saveScan(confirmScan)} onCancel={() => setConfirmScan(null)} />
       )}
 
       {erp?.open && (

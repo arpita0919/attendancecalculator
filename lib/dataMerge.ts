@@ -62,6 +62,11 @@ export function hasRealData(state: Pick<AppState, "subjects" | "slots">): boolea
   return state.slots.some((s) => !isSampleSlot(s)) || state.subjects.some((s) => !isSampleSubject(s) && (s.own || !hasSampleName(s)));
 }
 
+/** Classes the user added themselves (sample classes don't count): what a scan would replace. */
+export function ownClassCount(slots: TimetableSlot[]): number {
+  return slots.filter((s) => !isSampleSlot(s)).length;
+}
+
 export function hasSample(state: Pick<AppState, "subjects" | "slots">): boolean {
   return state.subjects.some((s) => isSampleLike(s, state.slots)) || state.slots.some(isSampleSlot);
 }
