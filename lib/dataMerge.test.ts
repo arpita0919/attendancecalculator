@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { clearSample, hasSample, isSampleSlot, isSampleSubject, normalizeState, planTimetableSave, splitStoredCodes, withoutOrphans } from "./dataMerge";
-import { importErp } from "./erpOcr";
+import {
+  clearSample,
+  hasRealData,
+  hasSample,
+  hasSampleName,
+  isSampleLike,
+  isSampleSlot,
+  isSampleSubject,
+  normalizeState,
+  ownSubjects,
+  planTimetableSave,
+  splitStoredCodes,
+  withoutOrphans,
+} from "./dataMerge";
+import { importErp, matchCourses } from "./erpOcr";
 import { emptyState, sampleState } from "./sample";
 import { parseStateWithNotice } from "./store";
 import type { AppState, SubjectRecord, TimetableSlot } from "./types";
@@ -186,5 +199,78 @@ describe("course codes saved inside subject names", () => {
     expect(once.slots[0].subject).toBe("Structured Programming Concepts");
     expect(normalizeState(once).state).toEqual(once);
     expect(parseStateWithNotice(JSON.parse(JSON.stringify(once))).state.subjects[0].code).toBe("26CSE0105");
+  });
+});
+
+describe("sample cleanup: sample subjects whose counts drifted (the Web Technologies Lab fix)", () => {
+  // Sample data saved before the `sample` flag existed is only recognised by exact name *and* counts.
+  // One Present tap on the sample "Web Technologies Lab" (18/20) made it 19/21, so it no longer matched
+  // and survived every cleanup. The rule: a sample name, no class in the user's own timetable, and
+  // never confirmed as the user's own (`own`) → still sample.
+  const drifted = () => sub("Web Technologies Lab", 19, 21);
+  const realSlots = [slot("SPC"), slot("COA", "Tue")];
+
+  it("an exact-match check misses it, the drift rule catches it", () => {
+    expect(isSampleSubject(drifted())).toBe(false);
+    expect(isSampleLike(drifted(), realSlots)).toBe(true);
+  });
+
+  it("matches sample names regardless of case and spacing, not by similarity", () => {
+    expect(hasSampleName(sub("web technologies  lab"))).toBe(true);
+    expect(hasSampleName(sub("Web Technologies"))).toBe(false);
+    expect(isSampleLike(sub("Web Technologies", 19, 21), realSlots)).toBe(false);
+  });
+
+  it("is kept when the user's own timetable has a class for it", () => {
+    expect(isSampleLike(drifted(), [...realSlots, slot("Web Technologies Lab", "Fri", "14:00", "17:00")])).toBe(false);
+  });
+
+  it("the sample's own class for it doesn't count as the user's", () => {
+    // Exactly the sample slot: Wed 14:00–17:00, weight 3.
+    const sampleSlot = { ...slot("Web Technologies Lab", "Wed", "14:00", "17:00"), lectureWeight: 3 };
+    expect(isSampleSlot(sampleSlot)).toBe(true);
+    expect(isSampleLike(drifted(), [...realSlots, sampleSlot])).toBe(true);
+  });
+
+  it("is kept once confirmed as the user's own (ERP import or a manual edit)", () => {
+    expect(isSampleLike(sub("Web Technologies Lab", 19, 21, { own: true }), realSlots)).toBe(false);
+  });
+
+  it("doesn't count as real data, so a semester of only (drifted) sample data stays as it is", () => {
+    const s = legacySample();
+    const state: AppState = { ...s, subjects: s.subjects.map((x) => (x.name === "Web Technologies Lab" ? { ...x, attended: 19, total: 21 } : x)) };
+    expect(hasRealData(state)).toBe(false);
+    const r = normalizeState(state);
+    expect(r.notice).toBeNull();
+    expect(names(r.state.subjects)).toContain("Web Technologies Lab");
+  });
+
+  it("is removed on load once real data is saved next to it (the reported bug)", () => {
+    const state: AppState = { ...emptyState(), subjects: [drifted(), sub("SPC", 32, 40), sub("COA", 30, 36)], slots: realSlots };
+    expect(hasSample(state)).toBe(true);
+    const r = parseStateWithNotice(JSON.parse(JSON.stringify(state)));
+    expect(names(r.state.subjects)).toEqual(["SPC", "COA"]);
+    expect(r.notice).toMatch(/Sample data cleared/);
+  });
+
+  it("clearSample removes it, but keeps a sample-named subject the user really has classes for", () => {
+    const keptLab = sub("DBMS Lab", 9, 10);
+    const c = clearSample([drifted(), keptLab, sub("SPC", 32, 40)], [...realSlots, slot("DBMS Lab", "Thu", "14:00", "16:00")]);
+    expect(c.cleared).toBe(true);
+    // COA has a real class but no subject record yet, so it gets one at 0/0.
+    expect(c.subjects.map((x) => [x.name, x.attended, x.total])).toEqual([
+      ["DBMS Lab", 9, 10],
+      ["SPC", 32, 40],
+      ["COA", 0, 0],
+    ]);
+  });
+
+  it("is never offered as one of the user's subjects (scan snapping, ERP matching)", () => {
+    const state = { subjects: [drifted(), sub("SPC", 32, 40)], slots: realSlots };
+    expect(names(ownSubjects(state))).toEqual(["SPC"]);
+    // An ERP row named like the sample lab becomes a new subject instead of updating the sample one.
+    expect(matchCourses([{ course: "Web Technologies Lab" }], state.subjects, state.slots)[0].subjectId).toBeNull();
+    const own = [sub("Web Technologies Lab", 19, 21, { own: true })];
+    expect(matchCourses([{ course: "Web Technologies Lab" }], own, realSlots)[0].subjectId).toBe(own[0].id);
   });
 });
