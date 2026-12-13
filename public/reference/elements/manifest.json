@@ -11,34 +11,16 @@
   "h": 179,
   "pixel": false
  },
- "globe-monitor": {
-  "src": "/reference/elements/globe-monitor.png",
-  "w": 171,
-  "h": 170,
-  "pixel": true
- },
  "earth-globe": {
   "src": "/reference/elements/earth-globe.png",
   "w": 203,
   "h": 203,
   "pixel": false
  },
- "cd-player-blue": {
-  "src": "/reference/elements/cd-player-blue.png",
-  "w": 213,
-  "h": 115,
-  "pixel": false
- },
  "ramune": {
   "src": "/reference/elements/ramune.png",
   "w": 66,
   "h": 245,
-  "pixel": false
- },
- "boombox-silver": {
-  "src": "/reference/elements/boombox-silver.png",
-  "w": 227,
-  "h": 186,
   "pixel": false
  },
  "recycle-bin-mesh": {
@@ -59,46 +41,16 @@
   "h": 189,
   "pixel": false
  },
- "chair-green": {
-  "src": "/reference/elements/chair-green.png",
-  "w": 284,
-  "h": 262,
-  "pixel": false
- },
- "globe-small": {
-  "src": "/reference/elements/globe-small.png",
-  "w": 68,
-  "h": 75,
-  "pixel": true
- },
  "nokia": {
   "src": "/reference/elements/nokia.png",
   "w": 115,
   "h": 272,
   "pixel": false
  },
- "lg-phone": {
-  "src": "/reference/elements/lg-phone.png",
-  "w": 103,
-  "h": 281,
-  "pixel": false
- },
- "itunes-mini-player": {
-  "src": "/reference/elements/itunes-mini-player.png",
-  "w": 148,
-  "h": 58,
-  "pixel": false
- },
  "cd-music-note": {
   "src": "/reference/elements/cd-music-note.png",
   "w": 163,
   "h": 157,
-  "pixel": false
- },
- "flip-phone-silver": {
-  "src": "/reference/elements/flip-phone-silver.png",
-  "w": 104,
-  "h": 263,
   "pixel": false
  },
  "msn-glass": {
@@ -173,22 +125,10 @@
   "h": 124,
   "pixel": true
  },
- "keyboard": {
-  "src": "/reference/elements/keyboard.png",
-  "w": 431,
-  "h": 197,
-  "pixel": true
- },
  "cd-disc": {
   "src": "/reference/elements/cd-disc.png",
   "w": 62,
   "h": 64,
-  "pixel": false
- },
- "boombox": {
-  "src": "/reference/elements/boombox.png",
-  "w": 118,
-  "h": 89,
   "pixel": false
  },
  "recycle-bin-pixel": {
@@ -215,89 +155,11 @@
   "h": 144,
   "pixel": false
  },
- "ie-logo": {
-  "src": "/reference/elements/ie-logo.png",
-  "w": 145,
-  "h": 148,
-  "pixel": true
- },
  "jewel-case": {
   "src": "/reference/elements/jewel-case.png",
   "w": 108,
   "h": 95,
   "pixel": false
- },
- "paint-tools": {
-  "src": "/reference/elements/paint-tools.png",
-  "w": 70,
-  "h": 278,
-  "pixel": true
- },
- "help-window": {
-  "src": "/reference/elements/help-window.png",
-  "w": 267,
-  "h": 262,
-  "pixel": true
- },
- "icon-extractor": {
-  "src": "/reference/elements/icon-extractor.png",
-  "w": 191,
-  "h": 145,
-  "pixel": true
- },
- "window-dialog": {
-  "src": "/reference/elements/window-dialog.png",
-  "w": 135,
-  "h": 135,
-  "pixel": true
- },
- "sound-recorder": {
-  "src": "/reference/elements/sound-recorder.png",
-  "w": 181,
-  "h": 100,
-  "pixel": true
- },
- "instagram-exe": {
-  "src": "/reference/elements/instagram-exe.png",
-  "w": 163,
-  "h": 284,
-  "pixel": true
- },
- "paint": {
-  "src": "/reference/elements/paint.png",
-  "w": 191,
-  "h": 284,
-  "pixel": true
- },
- "recaptcha": {
-  "src": "/reference/elements/recaptcha.png",
-  "w": 187,
-  "h": 57,
-  "pixel": true
- },
- "purrr": {
-  "src": "/reference/elements/purrr.png",
-  "w": 184,
-  "h": 77,
-  "pixel": true
- },
- "key-caps": {
-  "src": "/reference/elements/key-caps.png",
-  "w": 251,
-  "h": 120,
-  "pixel": true
- },
- "winamp": {
-  "src": "/reference/elements/winamp.png",
-  "w": 359,
-  "h": 134,
-  "pixel": true
- },
- "help-title-buttons": {
-  "src": "/reference/elements/help-title-buttons.png",
-  "w": 24,
-  "h": 14,
-  "pixel": true
  },
  "purrr-cat": {
   "src": "/reference/elements/purrr-cat.png",

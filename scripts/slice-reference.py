@@ -89,14 +89,13 @@ def rect(sheet, box, name, pixel=True):
 # ── Aero sticker sheet (glossy, smooth) ──
 for name, box, px in [
     ("star", (508, 11, 658, 173), False), ("jellyfish", (361, 19, 506, 203), False),
-    ("globe-monitor", (23, 150, 199, 326), True), ("earth-globe", (450, 173, 658, 381), False),
-    ("cd-player-blue", (228, 198, 446, 318), False), ("ramune", (20, 290, 91, 541), False),
-    ("boombox-silver", (244, 321, 476, 512), False), ("recycle-bin-mesh", (95, 339, 237, 518), False),
+    ("earth-globe", (450, 173, 658, 381), False),
+    ("ramune", (20, 290, 91, 541), False),
+    ("recycle-bin-mesh", (95, 339, 237, 518), False),
     ("msn-buddies", (475, 396, 664, 584), False), ("clover", (352, 515, 499, 709), False),
-    ("chair-green", (102, 523, 391, 791), False), ("globe-small", (19, 578, 92, 658), True),
-    ("nokia", (543, 604, 663, 882), False), ("lg-phone", (16, 668, 124, 954), False),
-    ("itunes-mini-player", (377, 715, 530, 778), False), ("cd-music-note", (369, 780, 537, 942), False),
-    ("flip-phone-silver", (543, 896, 652, 1164), False), ("msn-glass", (369, 953, 547, 1179), False),
+    ("nokia", (543, 604, 663, 882), False),
+    ("cd-music-note", (369, 780, 537, 942), False),
+    ("msn-glass", (369, 953, 547, 1179), False),
 ]:
     cutout(AERO, box, name, px)
 rect(AERO, (140, 798, 359, 944), "bliss-mini", False)
@@ -132,22 +131,14 @@ for name, box in [("wmp-play", (66, 79, 118, 132)), ("wmp-stop", (128, 87, 169, 
 
 # ── Retro desktop sheet (pixel art) ──
 for name, box, px in [
-    ("computer", (457, 37, 581, 166), True), ("keyboard", (19, 40, 455, 242), True), ("cd-disc", (592, 43, 660, 112), False),
-    ("boombox", (540, 159, 663, 262), False), ("recycle-bin-pixel", (577, 432, 654, 517), True),
+    ("computer", (457, 37, 581, 166), True), ("cd-disc", (592, 43, 660, 112), False),
+    ("recycle-bin-pixel", (577, 432, 654, 517), True),
     ("notepad", (496, 509, 556, 566), True), ("flip-phone", (552, 528, 631, 671), False),
-    ("blue-cat", (501, 762, 617, 911), False), ("ie-logo", (523, 918, 668, 1071), True),
+    ("blue-cat", (501, 762, 617, 911), False),
     ("jewel-case", (393, 964, 506, 1064), False), ("pixel-mouse", (67, 1119, 124, 1180), True),
-    ("love-bubble", (154, 1127, 260, 1172), True), ("paint-tools", (28, 527, 103, 811), True),
+    ("love-bubble", (154, 1127, 260, 1172), True),
 ]:
     cutout(RETRO, box, name, px)
-for name, box in [("help-window", (13, 260, 279, 521)), ("icon-extractor", (295, 258, 485, 402)), ("window-dialog", (538, 273, 672, 407)),
-                  ("sound-recorder", (300, 417, 480, 516)), ("instagram-exe", (119, 528, 281, 811)), ("paint", (295, 528, 485, 811)),
-                  ("recaptcha", (488, 686, 674, 742)), ("purrr", (30, 832, 213, 908)), ("key-caps", (233, 826, 483, 945)),
-                  ("winamp", (25, 952, 383, 1085))]:
-    rect(RETRO, box, name)
-
-# Help Topics chrome pieces (the title bar, tabs and buttons are HTML/CSS now)
-rect(RETRO, (254, 262, 277, 275), "help-title-buttons")
 
 # Purrr dialog pieces (the chrome and buttons are HTML/CSS now)
 rect(RETRO, (63, 851, 93, 877), "purrr-cat")
