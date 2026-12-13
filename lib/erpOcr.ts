@@ -12,7 +12,8 @@
 import { bestMatch, nameSimilarity, subjectKey, uid } from "./attendance";
 import { deskew, groupRows, median, splitCells, type OcrWord } from "./ocrLayout";
 import type { CellFlag } from "./timetableOcr";
-import type { SubjectRecord } from "./types";
+import { clearSample, isNA, isSampleLike, isSampleSubject } from "./dataMerge";
+import type { SubjectRecord, TimetableSlot } from "./types";
 
 export interface ErpRow {
   /** Course name as read (cleaned up). */
@@ -43,10 +44,7 @@ function digitsOnly(s: string): string {
   return s.replace(/[Oo]/g, "0").replace(/[lI|!]/g, "1").replace(/[S$]/g, "5").replace(/B/g, "8");
 }
 
-export function isNA(s: string): boolean {
-  const t = s.replace(/\s+/g, "").toLowerCase();
-  return /^(n\/?a|n\.a\.?|na|nil|-+|—|–)$/.test(t) || /^n[/\\|1l]?[a4]$/.test(t);
-}
+export { isNA };
 
 export function parseCount(s: string): number | null {
   const t = digitsOnly(s.trim()).replace(/[^\d]/g, "");
@@ -184,8 +182,23 @@ export function parseErpOcr(input: OcrWord[]): ErpParse {
   const lineH = median(words.map((w) => w.bbox.y1 - w.bbox.y0)) || 10;
   const lines = groupRows(words);
   const header = findHeader(lines, lineH);
-  const result = header ? readWithHeader(words, lines, header, lineH) : readByShape(lines);
+  const result = dropEmptyRows(header ? readWithHeader(words, lines, header, lineH) : readByShape(lines));
   return { ...result, headerFound: !!header, nearlyEmpty: result.rows.length === 0 && result.skipped.length === 0 };
+}
+
+/** A course row that can't be a real subject: no name, an "N/A" name, or nothing delivered yet. */
+export function isEmptyCourse(r: { course: string; delivered: number | null }): boolean {
+  return !r.course.trim() || isNA(r.course) || r.delivered === 0;
+}
+
+function dropEmptyRows(r: Omit<ErpParse, "headerFound" | "nearlyEmpty">): Omit<ErpParse, "headerFound" | "nearlyEmpty"> {
+  const rows: ErpRow[] = [];
+  const skipped = [...r.skipped];
+  for (const row of r.rows) {
+    if (!isEmptyCourse(row)) rows.push(row);
+    else skipped.push({ course: row.course || "(no name)", reason: row.delivered === 0 ? "None delivered" : "N/A" });
+  }
+  return { rows, skipped };
 }
 
 const wy = (w: OcrWord) => (w.bbox.y0 + w.bbox.y1) / 2;
@@ -312,11 +325,15 @@ export interface CourseMatch {
   sure: boolean;
 }
 
-/** Matches each ERP course to an existing subject: "Structured Programming Concepts" → "SPC". */
-export function matchCourses(rows: Pick<ErpRow, "course">[], subjects: SubjectRecord[]): CourseMatch[] {
+/**
+ * Matches each ERP course to an existing subject: "Structured Programming Concepts" → "SPC".
+ * Sample subjects are never candidates (pass the timetable's `slots` so drifted ones are excluded too).
+ */
+export function matchCourses(rows: Pick<ErpRow, "course">[], subjects: SubjectRecord[], slots?: TimetableSlot[]): CourseMatch[] {
+  subjects = subjects.filter((s) => !isNA(s.name) && !(slots ? isSampleLike(s, slots) : isSampleSubject(s)));
   const names = subjects.map((s) => s.name);
   return rows.map((r) => {
-    if (!r.course.trim() || !subjects.length) return { subjectId: null, score: 0, sure: true };
+    if (!r.course.trim() || isNA(r.course) || !subjects.length) return { subjectId: null, score: 0, sure: true };
     const exact = subjects.find((s) => subjectKey(s.name) === subjectKey(r.course));
     if (exact) return { subjectId: exact.id, score: 1, sure: true };
     const best = bestMatch(r.course, names);
@@ -360,12 +377,29 @@ export function duplicateTargets(decisions: ErpDecision[]): Set<string> {
 export function applyErp(subjects: SubjectRecord[], decisions: ErpDecision[]): SubjectRecord[] {
   const out = subjects.map((s) => ({ ...s }));
   for (const d of decisions) {
+    if (d.delivered <= 0 || (!d.subjectId && (isNA(d.course) || !d.course.trim()))) continue;
     const attended = Math.max(0, Math.min(d.attended, d.delivered));
     const target = d.subjectId ? out.find((s) => s.id === d.subjectId) : out.find((s) => subjectKey(s.name) === subjectKey(d.course));
     if (target) {
       target.attended = attended;
       target.total = d.delivered;
-    } else if (d.course.trim()) out.push({ id: uid(), name: d.course.trim(), attended, total: d.delivered });
+      target.own = true;
+      delete target.sample;
+    } else if (d.course.trim()) out.push({ id: uid(), name: d.course.trim(), attended, total: d.delivered, own: true });
   }
   return out;
+}
+
+/**
+ * Saves an ERP import. Real attendance replaces the sample semester: if any
+ * sample subjects or classes are present they are removed first (decisions
+ * only ever point at the user's own subjects).
+ */
+export function importErp(
+  subjects: SubjectRecord[],
+  slots: TimetableSlot[],
+  decisions: ErpDecision[],
+): { subjects: SubjectRecord[]; slots: TimetableSlot[]; sampleCleared: boolean } {
+  const c = clearSample(subjects, slots);
+  return { subjects: applyErp(c.subjects, decisions), slots: c.slots, sampleCleared: c.cleared };
 }

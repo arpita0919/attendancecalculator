@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SimProvider } from "@/lib/sim";
 import { StoreProvider, useStore } from "@/lib/store";
 import type { ViewId } from "@/lib/types";
 import { Art } from "./aero/Art";
 import { DeskProvider, Scenery } from "./aero/Desktop";
 import { NAV, Taskbar } from "./aero/Taskbar";
-import { ToastProvider } from "./aero/Toast";
+import { ToastProvider, useToast } from "./aero/Toast";
 import { Dashboard } from "./views/Dashboard";
 import { RecoveryPlan } from "./views/RecoveryPlan";
 import { SkipAdvisor } from "./views/SkipAdvisor";
@@ -19,6 +19,20 @@ const VIEW_IDS = NAV.map((n) => n.id);
 function readHash(): ViewId | null {
   const h = window.location.hash.slice(1) as ViewId;
   return VIEW_IDS.includes(h) ? h : null;
+}
+
+/** Shows the store's one-off load note (e.g. leftover sample data was cleared) as a toast. */
+function LoadNotice() {
+  const { loadNotice, dismissLoadNotice } = useStore();
+  const toast = useToast();
+  const shown = useRef(false);
+  useEffect(() => {
+    if (!loadNotice || shown.current) return;
+    shown.current = true;
+    toast(loadNotice, "success");
+    dismissLoadNotice();
+  }, [loadNotice, dismissLoadNotice, toast]);
+  return null;
 }
 
 function Shell() {
@@ -77,6 +91,7 @@ export default function AeroApp() {
     <StoreProvider>
       <ToastProvider>
         <SimProvider>
+          <LoadNotice />
           <Shell />
         </SimProvider>
       </ToastProvider>

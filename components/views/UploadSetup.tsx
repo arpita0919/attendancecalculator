@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { subjectKey, uid } from "@/lib/attendance";
+import { uid } from "@/lib/attendance";
+import { ownSubjects as ownSubjectsOf, planTimetableSave, withoutOrphans, type SavePlan } from "@/lib/dataMerge";
 import type { ErpParse } from "@/lib/erpOcr";
 import { isImageFile, prepareForOcr, type OcrImage } from "@/lib/image";
 import type { OcrProgress } from "@/lib/ocr";
@@ -12,6 +13,7 @@ import { Art } from "../aero/Art";
 import { useDesk } from "../aero/Desktop";
 import { useToast } from "../aero/Toast";
 import { Window } from "../aero/Window";
+import { DroppedSubjects } from "./DroppedSubjects";
 import { ReviewModal, type DraftSubject } from "./ReviewModal";
 import type { ScannedTimetable } from "./ScanTimetable";
 
@@ -20,6 +22,9 @@ const ScanTimetable = dynamic(() => import("./ScanTimetable").then((m) => m.Scan
 const ErpReview = dynamic(() => import("./ErpReview").then((m) => m.ErpReview));
 
 type Kind = "timetable" | "erp_attendance";
+
+/** Toast text for a timetable save, given the final subject and class counts. */
+type SaveMessage = (subjects: number, classes: number) => string;
 
 interface CardState {
   image: OcrImage | null;
@@ -54,6 +59,8 @@ export function UploadSetup() {
   const [timetable, setTimetable] = useState<{ scan: ScannedTimetable | null; open: boolean }>({ scan: null, open: false });
   const [erp, setErp] = useState<{ parse: ErpParse; preview: string; open: boolean } | null>(null);
   const [review, setReview] = useState<{ subjects: DraftSubject[]; title: string } | null>(null);
+  /** A timetable save waiting on "Remove" / "Keep" for subjects it dropped. */
+  const [pending, setPending] = useState<{ plan: SavePlan; message: SaveMessage } | null>(null);
   const jobs = useRef<Partial<Record<Kind, { cancel: () => void }>>>({});
   /** The scan that currently owns each card; a second click while one runs is ignored. */
   const running = useRef<Partial<Record<Kind, symbol>>>({});
@@ -88,7 +95,7 @@ export function UploadSetup() {
   }, []);
 
   // Paste-from-clipboard goes to the highlighted card.
-  const anyModal = timetable.open || !!erp?.open || review !== null;
+  const anyModal = timetable.open || !!erp?.open || review !== null || pending !== null;
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       if (anyModal) return;
@@ -102,6 +109,20 @@ export function UploadSetup() {
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
   }, [active, acceptFile, anyModal]);
+
+  const ownSubjects = ownSubjectsOf(state);
+
+  /** Writes a planned timetable save; asks first when it drops subjects that had classes. */
+  const commitTimetable = (plan: SavePlan, message: SaveMessage) => {
+    if (plan.orphans.length) setPending({ plan, message });
+    else finishTimetable(plan, plan.subjects, message);
+  };
+  const finishTimetable = (plan: SavePlan, subjects: SavePlan["subjects"], message: SaveMessage) => {
+    store.replaceData(subjects, plan.slots);
+    setPending(null);
+    const text = message(subjects.length, plan.slots.length);
+    toast(plan.sampleCleared ? `${text} Sample data cleared.` : text, "success");
+  };
 
   const openManual = () =>
     setReview({ subjects: state.subjects.map((s) => ({ ...s, reportedPct: null })), title: store.isEmpty ? "Enter your data" : "Edit subjects & timetable" });
@@ -234,7 +255,23 @@ export function UploadSetup() {
             <GelButton tone="silver" className="w-full" icon={<Art name="flip-phone" h={22} />} onClick={() => setTimetable({ scan: null, open: true })}>
               Take a timetable photo
             </GelButton>
-            <p className="text-xs text-ink-soft">Everything here runs in your browser — no account, no key. The sample is a made-up semester with a few subjects below target.</p>
+            {store.hasSample && (
+              <GelButton
+                tone="silver"
+                className="w-full"
+                icon={<Art name="recycle-bin-pixel" h={20} />}
+                onClick={() => {
+                  store.clearSample();
+                  toast("Sample data cleared.", "success");
+                }}
+              >
+                Clear sample data
+              </GelButton>
+            )}
+            <p className="text-xs text-ink-soft">
+              Everything here runs in your browser — no account, no key. The sample is a made-up semester with a few subjects below target; it’s cleared automatically when you
+              save your own timetable or attendance.
+            </p>
           </div>
         </Window>
 
@@ -277,7 +314,7 @@ export function UploadSetup() {
       {timetable.open && (
         <ScanTimetable
           initial={timetable.scan ?? undefined}
-          knownSubjects={state.subjects.map((s) => s.name)}
+          knownSubjects={ownSubjects.map((s) => s.name)}
           existingClassCount={state.slots.length}
           saturdayIsWorking={state.settings.saturdayIsWorking}
           onClose={() => setTimetable((t) => ({ ...t, open: false }))}
@@ -286,14 +323,11 @@ export function UploadSetup() {
             openManual();
           }}
           onSave={(entries) => {
-            // Same write path as the review editor: keep attendance counts, add any new subjects at 0/0.
-            const subjects = [...state.subjects];
-            for (const e of entries)
-              if (!subjects.some((s) => subjectKey(s.name) === subjectKey(e.subject))) subjects.push({ id: uid(), name: e.subject, attended: 0, total: 0 });
-            store.replaceData(subjects, entries.map((e) => ({ ...e, id: uid() })));
+            // Keep your attendance counts, add new subjects at 0/0, clear any sample data.
+            const plan = planTimetableSave(state, null, entries.map((e) => ({ ...e, id: uid() })));
             setTimetable({ scan: null, open: false });
             setCards((c) => ({ ...c, timetable: idle }));
-            toast(`Saved ${entries.length} classes from your timetable.`, "success");
+            commitTimetable(plan, (_, n) => `Saved ${n} ${n === 1 ? "class" : "classes"} from your timetable.`);
           }}
         />
       )}
@@ -302,7 +336,7 @@ export function UploadSetup() {
         <ErpReview
           parse={erp.parse}
           preview={erp.preview}
-          subjects={state.subjects}
+          subjects={ownSubjects}
           onClose={() => setErp((e) => (e ? { ...e, open: false } : e))}
           onRescan={() => {
             setErp(null);
@@ -310,12 +344,16 @@ export function UploadSetup() {
             setActive("erp_attendance");
           }}
           onSave={async (decisions) => {
-            const { applyErp } = await import("@/lib/erpOcr");
-            store.setSubjects((prev) => applyErp(prev, decisions));
+            const { importErp } = await import("@/lib/erpOcr");
+            const result = importErp(state.subjects, state.slots, decisions);
+            store.replaceData(result.subjects, result.slots);
             setErp(null);
             setCards((c) => ({ ...c, erp_attendance: idle }));
             const added = decisions.filter((d) => !d.subjectId).length;
-            toast(`Updated attendance for ${decisions.length - added} subjects${added ? `, added ${added} new` : ""}.`, "success");
+            toast(
+              `Updated attendance for ${decisions.length - added} subjects${added ? `, added ${added} new` : ""}.${result.sampleCleared ? " Sample data cleared." : ""}`,
+              "success",
+            );
           }}
         />
       )}
@@ -328,11 +366,19 @@ export function UploadSetup() {
         notes={[]}
         onClose={() => setReview(null)}
         onSave={(subjects, slots) => {
-          store.replaceData(subjects, slots);
+          const plan = planTimetableSave(state, subjects, slots);
           setReview(null);
-          toast(`Saved ${subjects.length} subjects and ${slots.length} classes.`, "success");
+          commitTimetable(plan, (subjectCount, n) => `Saved ${subjectCount} ${subjectCount === 1 ? "subject" : "subjects"} and ${n} ${n === 1 ? "class" : "classes"}.`);
         }}
       />
+
+      {pending && (
+        <DroppedSubjects
+          subjects={pending.plan.orphans}
+          onRemove={() => finishTimetable(pending.plan, withoutOrphans(pending.plan), pending.message)}
+          onKeep={() => finishTimetable(pending.plan, pending.plan.subjects, pending.message)}
+        />
+      )}
     </div>
   );
 }

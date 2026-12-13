@@ -202,7 +202,7 @@ export function ErpReview({ parse, preview, subjects, onClose, onRescan, onSave 
 
         {parse.skipped.length > 0 && (
           <p className="text-xs text-ink-soft">
-            Skipped: {parse.skipped.map((s) => `${s.course} (${s.reason === "N/A" ? "N/A" : "totals"})`).join(", ")}.
+            Skipped: {parse.skipped.map((s) => `${s.course} (${s.reason === "N/A" ? "N/A" : s.reason === "None delivered" ? "no lectures yet" : "totals"})`).join(", ")}.
           </p>
         )}
 

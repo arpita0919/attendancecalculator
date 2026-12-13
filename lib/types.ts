@@ -10,6 +10,8 @@ export interface TimetableSlot {
   endTime: string; // "HH:MM" 24h
   /** How many attendance lectures this class counts as (labs are usually 2 or 3). */
   lectureWeight: number;
+  /** Part of the built-in sample semester (cleared when real data arrives). */
+  sample?: boolean;
 }
 
 /** Attendance counts for one subject, as shown in the college ERP. */
@@ -18,6 +20,10 @@ export interface SubjectRecord {
   name: string;
   attended: number;
   total: number;
+  /** Part of the built-in sample semester (cleared when real data arrives). */
+  sample?: boolean;
+  /** Confirmed as the user's own (ERP import or a manual edit): never mistaken for sample data. */
+  own?: boolean;
 }
 
 export interface AppSettings {

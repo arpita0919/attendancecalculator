@@ -153,7 +153,7 @@ describe("matching ERP courses to existing subjects", () => {
       { course: "Indian Knowledge System", attended: 5, delivered: 6, subjectId: null },
     ];
     const out = applyErp(subjects, decisions);
-    expect(out.find((s) => s.id === id("SPC"))).toEqual({ id: id("SPC"), name: "SPC", attended: 32, total: 40 });
+    expect(out.find((s) => s.id === id("SPC"))).toMatchObject({ id: id("SPC"), name: "SPC", attended: 32, total: 40 });
     expect(out.find((s) => s.id === id("DS"))).toEqual(subjects.find((s) => s.id === id("DS")));
     expect(out[out.length - 1]).toMatchObject({ name: "Indian Knowledge System", attended: 5, total: 6 });
     expect(out).toHaveLength(subjects.length + 1);
@@ -162,5 +162,38 @@ describe("matching ERP courses to existing subjects", () => {
   it("spots two rows pointed at the same subject", () => {
     const d = (subjectId: string | null): ErpDecision => ({ course: "x", attended: 1, delivered: 1, subjectId });
     expect([...duplicateTargets([d("a"), d("b"), d("a"), d(null), d(null)])]).toEqual(["a"]);
+  });
+});
+
+describe("rows that aren't real courses", () => {
+  const ocr = `
+ #   Study Period   Course Name                   Group Name   Teacher Name      Lecture     Lecture      Percentage
+                                                                                  Attended    Delivered
+ 1   2024-25 ODD    Structured Programming        CSE-3A-G1    Dr. Anil Kumar    32          40           80.00
+ 2   2024-25 ODD    N/A                           CSE-3A       Dr. A. Rao        2           2            100.00
+ 3   2024-25 ODD    Data Structures               CSE-3A-G1    Prof. R. Sharma   0           0            0.00
+`;
+  const r = parseErpOcr(wordsFromText(ocr));
+
+  it("skips a course named N/A and one with nothing delivered", () => {
+    expect(r.rows.map((x) => x.course)).toEqual(["Structured Programming"]);
+    expect(r.skipped).toEqual([
+      { course: "N/A", reason: "N/A" },
+      { course: "Data Structures", reason: "None delivered" },
+    ]);
+  });
+
+  it("never matches an N/A course, nor to a subject named N/A", () => {
+    const subjects: SubjectRecord[] = [{ id: "na", name: "N/A", attended: 2, total: 2 }];
+    expect(matchCourses([{ course: "N/A" }, { course: "n/a" }], subjects).map((m) => m.subjectId)).toEqual([null, null]);
+  });
+
+  it("applyErp ignores N/A and zero-delivered decisions", () => {
+    const out = applyErp([], [
+      { course: "N/A", attended: 2, delivered: 2, subjectId: null },
+      { course: "", attended: 1, delivered: 1, subjectId: null },
+      { course: "Maths", attended: 0, delivered: 0, subjectId: null },
+    ]);
+    expect(out).toEqual([]);
   });
 });

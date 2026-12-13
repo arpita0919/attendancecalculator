@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { buildRecoveryPlan, fmtDate, fmtPct, overallStats, startOfToday, subjectKey, subjectStats, type Health } from "@/lib/attendance";
 import { BUDDY_ART, BUDDY_LABEL, buddyMood, bufferBadge, type BuddyMood } from "@/lib/buddy";
 import { useStore } from "@/lib/store";
 import { recordMark, useStreak } from "@/lib/streak";
-import type { ViewId } from "@/lib/types";
+import type { SubjectRecord, ViewId } from "@/lib/types";
 import { Art } from "../aero/Art";
 import { GelButton } from "../aero/GelButton";
 import { InlineGlyph } from "../aero/Icons";
@@ -15,6 +15,7 @@ import { Window } from "../aero/Window";
 import { StreakRecorder } from "../retro/StreakRecorder";
 import { WinampMeter } from "../retro/WinampMeter";
 import { NAV } from "../aero/Taskbar";
+import { DeleteSubject } from "./DeleteSubject";
 
 export const HEALTH_LABEL: Record<Health, string> = { safe: "Safe", ontrack: "On track", below: "Below target" };
 
@@ -29,8 +30,9 @@ function plural(n: number, one: string, many = `${one}s`) {
 }
 
 export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
-  const { state, isEmpty, loadSample, setSubjects } = useStore();
+  const { state, isEmpty, loadSample, setSubjects, hasSample, clearSample, deleteSubject } = useStore();
   const toast = useToast();
+  const [deleting, setDeleting] = useState<SubjectRecord | null>(null);
   const streak = useStreak();
   const target = state.settings.target;
   const today = useMemo(() => startOfToday(), []);
@@ -90,6 +92,25 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
 
   return (
     <div className="space-y-4 lg:space-y-5">
+      {hasSample && (
+        <div className="glass flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 text-sm" style={{ borderRadius: 16 }} role="note">
+          <Art name="star" h={24} />
+          <p className="min-w-0 flex-1">
+            <b>You’re looking at sample data.</b> <span className="text-ink-soft">It’s cleared automatically when you save your own timetable or attendance.</span>
+          </p>
+          <GelButton
+            size="sm"
+            tone="silver"
+            icon={<Art name="recycle-bin-pixel" h={18} />}
+            onClick={() => {
+              clearSample();
+              toast("Sample data cleared.", "success");
+            }}
+          >
+            Clear sample data
+          </GelButton>
+        </div>
+      )}
       {/* ── Winamp overall meter + Sound Recorder streak ── */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
         <div className="min-w-0 flex-[1.9] space-y-3">
@@ -168,7 +189,18 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex items-start justify-between gap-2">
                       <h3 className="min-w-0 leading-snug font-semibold break-words">{s.name}</h3>
-                      <span className={`pill ${MOOD_PILL[mood]}`}>{BUDDY_LABEL[mood]}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className={`pill ${MOOD_PILL[mood]}`}>{BUDDY_LABEL[mood]}</span>
+                        <button
+                          type="button"
+                          className="gel gel-silver gel-icon"
+                          aria-label={`Delete ${s.name}`}
+                          title="Delete subject"
+                          onClick={() => setDeleting(state.subjects[i])}
+                        >
+                          <Art name="recycle-bin-pixel" h={16} />
+                        </button>
+                      </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <LiquidTube value={s.pct} target={target} health={s.health} label={`${s.name} attendance ${fmtPct(s.pct)}`} className="flex-1" />
@@ -214,6 +246,16 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
           </ul>
         )}
       </Window>
+      <DeleteSubject
+        subject={deleting}
+        classes={deleting ? state.slots.filter((sl) => subjectKey(sl.subject) === subjectKey(deleting.name)).length : 0}
+        onCancel={() => setDeleting(null)}
+        onConfirm={(sub) => {
+          deleteSubject(sub.id);
+          setDeleting(null);
+          toast(`Deleted ${sub.name}.`, "success");
+        }}
+      />
     </div>
   );
 }

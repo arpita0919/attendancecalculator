@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { percent, sortSlots, subjectKey, uid } from "@/lib/attendance";
 import { useStore } from "@/lib/store";
-import { DAYS, type DayName, type TimetableSlot } from "@/lib/types";
+import { DAYS, type DayName, type SubjectRecord, type TimetableSlot } from "@/lib/types";
 import { GelButton } from "../aero/GelButton";
 import { Art } from "../aero/Art";
 import { dragProps } from "../aero/Desktop";
 import { InlineGlyph } from "../aero/Icons";
 import { Modal } from "../aero/Modal";
 import { Window } from "../aero/Window";
+import { useToast } from "../aero/Toast";
+import { DeleteSubject } from "./DeleteSubject";
 
 const CHIP_HUES = [
   ["#e2f9ff", "#9fe3f7", "#0b7fb0"],
@@ -28,8 +30,10 @@ export function hueFor(name: string) {
 }
 
 export function Timetable() {
-  const { state, setSlots, setSubjects, updateSettings } = useStore();
+  const { state, setSlots, setSubjects, updateSettings, deleteSubject } = useStore();
+  const toast = useToast();
   const [editing, setEditing] = useState<TimetableSlot | null>(null);
+  const [deleting, setDeleting] = useState<SubjectRecord | null>(null);
   const hasSat = state.slots.some((s) => s.day === "Sat");
   const days: DayName[] = DAYS.filter((d) => d !== "Sun" && (d !== "Sat" || state.settings.saturdayIsWorking || hasSat));
   const sorted = sortSlots(state.slots);
@@ -144,15 +148,15 @@ export function Timetable() {
                     onChange={(e) => {
                       const oldKey = subjectKey(s.name);
                       const name = e.target.value;
-                      setSubjects((l) => l.map((x) => (x.id === s.id ? { ...x, name } : x)));
+                      setSubjects((l) => l.map((x) => (x.id === s.id ? { ...x, name, sample: undefined, own: true } : x)));
                       // keep timetable classes attached to the renamed subject
                       setSlots((l) => l.map((x) => (subjectKey(x.subject) === oldKey ? { ...x, subject: name } : x)));
                     }}
                   />
-                  <Num label={`${s.name} attended`} value={s.attended} onChange={(v) => setSubjects((l) => l.map((x) => (x.id === s.id ? { ...x, attended: v } : x)))} />
-                  <Num label={`${s.name} total`} value={s.total} onChange={(v) => setSubjects((l) => l.map((x) => (x.id === s.id ? { ...x, total: v } : x)))} />
+                  <Num label={`${s.name} attended`} value={s.attended} onChange={(v) => setSubjects((l) => l.map((x) => (x.id === s.id ? { ...x, attended: v, sample: undefined, own: true } : x)))} />
+                  <Num label={`${s.name} total`} value={s.total} onChange={(v) => setSubjects((l) => l.map((x) => (x.id === s.id ? { ...x, total: v, sample: undefined, own: true } : x)))} />
                   <span className={`text-sm font-bold tabular-nums ${bad ? "text-[#c8411f]" : ""}`}>{bad ? "!" : s.total ? `${percent(s.attended, s.total).toFixed(1)}%` : "—"}</span>
-                  <button type="button" className="gel gel-silver gel-icon justify-self-end" aria-label={`Delete ${s.name}`} onClick={() => setSubjects((l) => l.filter((x) => x.id !== s.id))}>
+                  <button type="button" className="gel gel-silver gel-icon justify-self-end" aria-label={`Delete ${s.name}`} onClick={() => setDeleting(s)}>
                     <Art name="recycle-bin-pixel" h={18} />
                   </button>
                   {bad && <p className="col-span-full text-xs font-semibold text-[#c8411f]">Attended is higher than total — please fix this count.</p>}
@@ -163,6 +167,16 @@ export function Timetable() {
         )}
       </Window>
 
+      <DeleteSubject
+        subject={deleting}
+        classes={deleting ? state.slots.filter((sl) => subjectKey(sl.subject) === subjectKey(deleting.name)).length : 0}
+        onCancel={() => setDeleting(null)}
+        onConfirm={(sub) => {
+          deleteSubject(sub.id);
+          setDeleting(null);
+          toast(`Deleted ${sub.name}.`, "success");
+        }}
+      />
       <SlotEditor slot={editing} subjects={subjectNames} onClose={() => setEditing(null)} onSave={saveSlot} onDelete={(id) => { setSlots((l) => l.filter((s) => s.id !== id)); setEditing(null); }} isNew={!!editing && !state.slots.some((s) => s.id === editing.id)} />
     </div>
   );
