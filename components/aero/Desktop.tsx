@@ -65,7 +65,7 @@ export function DeskProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/* ───────── wallpaper, bubbles, eco-island orb ───────── */
+/* ───────── wallpaper, bubbles ───────── */
 
 function rand(seed: number) {
   const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -83,10 +83,6 @@ const BUBBLES = Array.from({ length: 14 }, (_, i) => ({
 function SceneryImpl() {
   return (
     <div className="aero-scene" aria-hidden="true">
-      <div className="eco-orb absolute top-[86px] right-[18px] hidden h-[124px] w-[124px] xl:block">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/reference/elements/eco-island.png" alt="" className="art-smooth h-full w-full object-cover object-[28%_50%]" />
-      </div>
       {BUBBLES.map((b, i) => (
         <span
           key={i}

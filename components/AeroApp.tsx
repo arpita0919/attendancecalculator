@@ -65,10 +65,6 @@ function Shell() {
             {view === "recovery" && <RecoveryPlan onNavigate={navigate} />}
             {view === "skip" && <SkipAdvisor onNavigate={navigate} />}
           </main>
-          <footer className="no-print mt-8 flex items-end justify-center gap-1.5">
-            <Art name="pixel-mouse" h={40} />
-            <Art name="love-bubble" h={36} alt="I love you <3" className="mb-6" />
-          </footer>
         </div>
         <Taskbar view={view} onNavigate={navigate} />
       </DeskProvider>

@@ -113,12 +113,6 @@
   "h": 147,
   "pixel": false
  },
- "eco-island": {
-  "src": "/reference/elements/eco-island.png",
-  "w": 352,
-  "h": 222,
-  "pixel": false
- },
  "msn-green": {
   "src": "/reference/elements/msn-green.png",
   "w": 153,
@@ -232,18 +226,6 @@
   "w": 108,
   "h": 95,
   "pixel": false
- },
- "pixel-mouse": {
-  "src": "/reference/elements/pixel-mouse.png",
-  "w": 52,
-  "h": 56,
-  "pixel": true
- },
- "love-bubble": {
-  "src": "/reference/elements/love-bubble.png",
-  "w": 101,
-  "h": 40,
-  "pixel": true
  },
  "paint-tools": {
   "src": "/reference/elements/paint-tools.png",

@@ -97,35 +97,6 @@ body {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 40%, rgb(0 40 0 / 0.08));
 }
 
-.eco-orb {
-  position: relative;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 14px 30px -8px rgb(0 50 110 / 0.55), 0 0 30px rgb(140 230 255 / 0.55), inset 0 0 0 1px rgb(0 90 160 / 0.3);
-  animation: orb-float 9s ease-in-out infinite;
-}
-
-.eco-orb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(60% 38% at 50% 14%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 70%),
-    radial-gradient(circle at 50% 50%, transparent 58%, rgb(120 210 255 / 0.35) 72%, rgb(255 255 255 / 0.55) 79%);
-}
-
-@keyframes orb-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2deg);
-  }
-  50% {
-    transform: translateY(-14px) rotate(2deg);
-  }
-}
-
 .aero-bubble {
   position: absolute;
   bottom: -12vmin;
@@ -668,7 +639,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eco-orb,
   .cd-spin,
   .mascot,
   .aero-bubble,
