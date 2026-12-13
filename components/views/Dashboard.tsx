@@ -23,7 +23,7 @@ export function HealthPill({ health }: { health: Health }) {
   return <span className={`pill pill-${health}`}>{HEALTH_LABEL[health]}</span>;
 }
 
-const MOOD_PILL: Record<BuddyMood, string> = { safe: "pill-safe", borderline: "pill-ontrack", below: "pill-below" };
+const MOOD_PILL: Record<BuddyMood, string> = { safe: "pill-safe", borderline: "pill-ontrack", below: "pill-below", none: "pill-none" };
 
 function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
@@ -123,7 +123,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
             streak={streak.current}
             best={streak.best}
             marquee={`AERO ATTENDANCE  ★  ${fmtPct(overall.pct)} OVERALL  ★  ${headline}`}
-            bars={subjects.map((s) => ({ name: s.name, pct: s.pct, health: s.health }))}
+            bars={subjects.filter((s) => s.total > 0).map((s) => ({ name: s.name, pct: s.pct, health: s.health }))}
             onButton={(b) => {
               if (b === "play") onNavigate("recovery");
               else if (b === "pause") onNavigate("skip");
@@ -203,15 +203,21 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <LiquidTube value={s.pct} target={target} health={s.health} label={`${s.name} attendance ${fmtPct(s.pct)}`} className="flex-1" />
-                      <span className="w-[58px] text-right text-lg font-bold tabular-nums">{fmtPct(s.pct)}</span>
+                      <LiquidTube
+                        value={s.total ? s.pct : 0}
+                        target={target}
+                        health={s.health}
+                        label={s.total ? `${s.name} attendance ${fmtPct(s.pct)}` : `${s.name}: no classes yet`}
+                        className="flex-1"
+                      />
+                      <span className="w-[58px] text-right text-lg font-bold tabular-nums">{s.total ? fmtPct(s.pct) : "—"}</span>
                     </div>
                     <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2 text-sm">
                       <div className="min-w-0 space-y-0.5">
                         <p className="text-ink-soft tabular-nums">
                           {s.attended}/{s.total} attended{s.weeklyLectures ? ` · ${s.weeklyLectures}/week` : ""}
                         </p>
-                        {s.health === "below" ? (
+                        {s.total === 0 ? null : s.health === "below" ? (
                           <p>
                             <b className="text-[#c8411f]">Attend {plural(s.needed, "lecture")}</b>
                             {rec?.unreachable ? (

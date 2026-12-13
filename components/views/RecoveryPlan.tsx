@@ -186,10 +186,12 @@ export function RecoveryPlan({ onNavigate }: { onNavigate: (v: ViewId) => void }
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="min-w-0 font-semibold break-words">{s.name}</span>
-                        <span className={`font-bold tabular-nums ${s.needed > 0 ? "text-[#c8411f]" : "text-[#12922a]"}`}>{fmtPct(s.pct)}</span>
+                        <span className={`font-bold tabular-nums ${s.needed > 0 ? "text-[#c8411f]" : "text-[#12922a]"}`}>{mood === "none" ? "—" : fmtPct(s.pct)}</span>
                       </div>
                       <p className="text-ink-soft">
-                        {s.needed === 0
+                        {mood === "none"
+                          ? "No classes yet"
+                          : s.needed === 0
                           ? `At or above ${target}%`
                           : `${s.needed} lecture${s.needed === 1 ? "" : "s"} needed${
                               s.unreachable
