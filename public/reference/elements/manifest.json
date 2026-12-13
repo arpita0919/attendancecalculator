@@ -293,81 +293,9 @@
   "h": 134,
   "pixel": true
  },
- "help-title-bg": {
-  "src": "/reference/elements/help-title-bg.png",
-  "w": 131,
-  "h": 12,
-  "pixel": true
- },
  "help-title-buttons": {
   "src": "/reference/elements/help-title-buttons.png",
   "w": 24,
-  "h": 14,
-  "pixel": true
- },
- "help-btn-help": {
-  "src": "/reference/elements/help-btn-help.png",
-  "w": 10,
-  "h": 11,
-  "pixel": true
- },
- "help-btn-close": {
-  "src": "/reference/elements/help-btn-close.png",
-  "w": 12,
-  "h": 11,
-  "pixel": true
- },
- "help-tab-contents": {
-  "src": "/reference/elements/help-tab-contents.png",
-  "w": 35,
-  "h": 16,
-  "pixel": true
- },
- "help-tab-index": {
-  "src": "/reference/elements/help-tab-index.png",
-  "w": 25,
-  "h": 14,
-  "pixel": true
- },
- "help-tab-find": {
-  "src": "/reference/elements/help-tab-find.png",
-  "w": 27,
-  "h": 14,
-  "pixel": true
- },
- "help-btn-open": {
-  "src": "/reference/elements/help-btn-open.png",
-  "w": 48,
-  "h": 19,
-  "pixel": true
- },
- "help-btn-print": {
-  "src": "/reference/elements/help-btn-print.png",
-  "w": 48,
-  "h": 19,
-  "pixel": true
- },
- "help-btn-cancel": {
-  "src": "/reference/elements/help-btn-cancel.png",
-  "w": 48,
-  "h": 19,
-  "pixel": true
- },
- "purrr-title-left": {
-  "src": "/reference/elements/purrr-title-left.png",
-  "w": 33,
-  "h": 14,
-  "pixel": true
- },
- "purrr-title-bg": {
-  "src": "/reference/elements/purrr-title-bg.png",
-  "w": 121,
-  "h": 12,
-  "pixel": true
- },
- "purrr-close": {
-  "src": "/reference/elements/purrr-close.png",
-  "w": 13,
   "h": 14,
   "pixel": true
  },
@@ -377,58 +305,28 @@
   "h": 27,
   "pixel": true
  },
- "purrr-yes": {
-  "src": "/reference/elements/purrr-yes.png",
-  "w": 54,
-  "h": 20,
-  "pixel": true
- },
- "purrr-yes-i-do": {
-  "src": "/reference/elements/purrr-yes-i-do.png",
-  "w": 53,
-  "h": 20,
-  "pixel": true
- },
- "window-dialog-blank": {
-  "src": "/reference/elements/window-dialog-blank.png",
-  "w": 135,
-  "h": 135,
-  "pixel": true
- },
- "window-ok": {
-  "src": "/reference/elements/window-ok.png",
-  "w": 48,
-  "h": 31,
-  "pixel": true
- },
  "window-close": {
   "src": "/reference/elements/window-close.png",
   "w": 18,
   "h": 16,
   "pixel": true
  },
- "winamp-blank": {
-  "src": "/reference/elements/winamp-blank.png",
-  "w": 359,
-  "h": 134,
+ "sound-recorder-icon": {
+  "src": "/reference/elements/sound-recorder-icon.png",
+  "w": 11,
+  "h": 10,
   "pixel": true
  },
- "winamp-seek-thumb": {
-  "src": "/reference/elements/winamp-seek-thumb.png",
-  "w": 38,
-  "h": 11,
-  "pixel": true
+ "winamp-apple": {
+  "src": "/reference/elements/winamp-apple.png",
+  "w": 22,
+  "h": 21,
+  "pixel": false
  },
- "sound-recorder-blank": {
-  "src": "/reference/elements/sound-recorder-blank.png",
-  "w": 181,
-  "h": 100,
-  "pixel": true
- },
- "sound-thumb": {
-  "src": "/reference/elements/sound-thumb.png",
-  "w": 10,
-  "h": 16,
-  "pixel": true
+ "winamp-visual": {
+  "src": "/reference/elements/winamp-visual.png",
+  "w": 123,
+  "h": 56,
+  "pixel": false
  }
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { fmtPct, type Health } from "@/lib/attendance";
 import { Art } from "../aero/Art";
+import { W98Glyph, type W98GlyphName } from "./W98Glyph";
 
-// Geometry of winamp-blank.png in source pixels (359 × 134), converted to % boxes.
+// Geometry of the classic Winamp window in source pixels (359 × 134), converted to % boxes.
 const W = 359;
 const H = 134;
 const box = (x: number, y: number, w: number, h: number): CSSProperties => ({
@@ -35,20 +36,26 @@ interface WinampMeterProps {
 export function WinampMeter({ pct, target, health, attended, total, streak, best, marquee, bars, onButton }: WinampMeterProps) {
   const seekX = 19 + (Math.min(100, Math.max(0, pct)) / 100) * (328 - 38);
   const targetX = 19 + (target / 100) * 328;
-  const hot = (label: string, b: Parameters<typeof onButton>[0], x: number, y: number, w: number, h: number) => (
-    <button
-      type="button"
-      onClick={() => onButton(b)}
-      aria-label={label}
-      title={label}
-      className="rounded-[2px] outline-offset-0 transition-[background,box-shadow] hover:bg-white/25 hover:shadow-[0_0_8px_rgb(120_200_255/0.9)] focus-visible:outline-1 focus-visible:outline-dotted active:bg-black/10"
-      style={box(x, y, w, h)}
-    />
+  const hot = (label: string, b: Parameters<typeof onButton>[0], x: number, y: number, w: number, h: number, face: W98GlyphName | "PL") => (
+    <button type="button" onClick={() => onButton(b)} aria-label={label} title={label} className="wa-btn" style={{ ...box(x, y, w, h), fontSize: u(7) }}>
+      {face === "PL" ? <span>PL</span> : <W98Glyph name={face} className="h-[62%] w-auto" />}
+    </button>
+  );
+  // Parts of the player that never did anything here; drawn, but not offered as controls.
+  const still = (x: number, y: number, w: number, h: number, face: ReactNode, className = "wa-btn") => (
+    <span aria-hidden className={className} style={{ ...box(x, y, w, h), fontSize: u(7) }}>
+      {face}
+    </span>
   );
 
   return (
     <div className="relative w-full [container-type:inline-size]" style={{ aspectRatio: `${W} / ${H}` }} role="group" aria-label={`Overall attendance ${fmtPct(pct)}, ${attended} of ${total} lectures`}>
-      <Art name="winamp-blank" w={718} className="absolute inset-0 h-full w-full drop-shadow-[0_10px_20px_rgb(0_30_80/0.45)]" />
+      <div className="wa-face absolute inset-0 drop-shadow-[0_10px_20px_rgb(0_30_80/0.45)]" />
+      <Art name="winamp-visual" w={246} className="h-full w-full" style={box(11, 15, 123, 56)} />
+      <div aria-hidden style={box(141, 12, 211, 21)} className="wa-well" />
+      <div aria-hidden style={box(141, 35, 57, 16)} className="wa-well" />
+      <div aria-hidden style={box(201, 35, 69, 16)} className="wa-well" />
+      <div aria-hidden style={box(274, 35, 78, 16)} className="wa-well !bg-[#9f9ea3]" />
 
       {/* icy visualiser: overall % + one bar per subject */}
       <div style={box(11, 15, 123, 56)} className="overflow-hidden">
@@ -86,16 +93,29 @@ export function WinampMeter({ pct, target, health, attended, total, streak, best
         <span className={health !== "below" ? "text-[#0b6b17]" : "text-black/25"}>SAFE</span>
       </div>
 
-      {/* seek bar = overall %, notch = target */}
-      <span aria-hidden style={{ ...box(targetX - 0.6, 77, 1.2, 17), background: "#0a3558" }} />
-      <Art name="winamp-seek-thumb" w={76} className="transition-[left] duration-700" style={{ ...box(seekX, 80, 38, 11) }} />
+      {/* volume and balance sliders */}
+      <div aria-hidden style={box(139, 59, 86, 14)} className="wa-well" />
+      <div aria-hidden style={{ ...box(141, 61, 66, 10), background: "linear-gradient(180deg, #a4c8e6, #77a8d0)" }} />
+      {still(207, 60, 16, 12, null)}
+      <div aria-hidden style={box(231, 59, 51, 14)} className="wa-well" />
+      {still(249, 60, 15, 12, null)}
+      {still(290, 58, 27, 16, <span>EQ</span>)}
 
-      {hot("Previous screen", "prev", 19, 100, 28, 23)}
-      {hot("Play — open the Recovery Plan", "play", 49, 100, 27, 23)}
-      {hot("Pause — open the Skip Advisor", "pause", 79, 100, 27, 23)}
-      {hot("Next screen", "next", 140, 100, 26, 23)}
-      {hot("Eject — upload new screenshots", "eject", 179, 100, 27, 23)}
-      {hot("Playlist — open the Timetable", "playlist", 319, 60, 28, 15)}
+      {/* seek bar = overall %, notch = target */}
+      <div aria-hidden style={box(17, 77, 331, 13)} className="wa-well" />
+      <span aria-hidden style={{ ...box(targetX - 0.6, 77, 1.2, 17), background: "#0a3558" }} />
+      <span aria-hidden className="wa-btn transition-[left] duration-700 !bg-[linear-gradient(180deg,#d4e6f6,#a9cbe9)]" style={box(seekX, 79, 38, 11)} />
+
+      {hot("Previous screen", "prev", 19, 100, 28, 23, "prev")}
+      {hot("Play — open the Recovery Plan", "play", 49, 100, 27, 23, "play")}
+      {hot("Pause — open the Skip Advisor", "pause", 79, 100, 27, 23, "pause")}
+      {still(110, 100, 27, 23, <W98Glyph name="stop" className="h-[62%] w-auto" />)}
+      {hot("Next screen", "next", 140, 100, 26, 23, "next")}
+      {hot("Eject — upload new screenshots", "eject", 179, 100, 27, 23, "eject")}
+      {still(216, 100, 58, 22, <span>Shuffle</span>, "wa-btn w98-off")}
+      {still(276, 100, 37, 22, <span>Rep</span>, "wa-btn w98-off")}
+      {hot("Playlist — open the Timetable", "playlist", 319, 60, 28, 15, "PL")}
+      <Art name="winamp-apple" w={44} className="h-full w-full" style={box(330, 106, 22, 21)} />
     </div>
   );
 }

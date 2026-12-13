@@ -146,76 +146,28 @@ for name, box in [("help-window", (13, 260, 279, 521)), ("icon-extractor", (295,
                   ("winamp", (25, 952, 383, 1085))]:
     rect(RETRO, box, name)
 
-# Help Topics chrome pieces
-rect(RETRO, (120, 263, 250, 274), "help-title-bg")
+# Help Topics chrome pieces (the title bar, tabs and buttons are HTML/CSS now)
 rect(RETRO, (254, 262, 277, 275), "help-title-buttons")
-rect(RETRO, (255, 263, 264, 273), "help-btn-help")
-rect(RETRO, (265, 263, 276, 273), "help-btn-close")
-for name, box in [("help-tab-contents", (22, 277, 56, 292)), ("help-tab-index", (56, 279, 80, 292)), ("help-tab-find", (80, 279, 106, 292)),
-                  ("help-btn-open", (129, 498, 176, 516)), ("help-btn-print", (178, 498, 225, 516)), ("help-btn-cancel", (227, 498, 274, 516))]:
-    rect(RETRO, box, name)
 
-# Purrr dialog pieces
-rect(RETRO, (30, 832, 62, 845), "purrr-title-left")
-rect(RETRO, (70, 833, 190, 844), "purrr-title-bg")
-rect(RETRO, (201, 832, 213, 845), "purrr-close")
+# Purrr dialog pieces (the chrome and buttons are HTML/CSS now)
 rect(RETRO, (63, 851, 93, 877), "purrr-cat")
-rect(RETRO, (63, 882, 116, 901), "purrr-yes")
-rect(RETRO, (129, 882, 181, 901), "purrr-yes-i-do")
 
-# Window "?????" dialog with the question marks erased
-wd = np.asarray(RETRO.crop((538, 273, 673, 408))).copy()
-face = wd[60, 30].copy()
-wd[322 - 273:354 - 273, 560 - 538:640 - 538] = face
-def clear_white_border(arr):
-    """Make sheet-white pixels reachable from the edges transparent (keeps the window's own fills)."""
-    H, W, _ = arr.shape
-    lo = arr.min(axis=2).astype(int); hi = arr.max(axis=2).astype(int)
-    white = (lo > 232) & (hi - lo < 20)
-    bg = np.zeros((H, W), bool); q = deque((y, x) for y in range(H) for x in (0, W - 1) if white[y, x])
-    q.extend((y, x) for x in range(W) for y in (0, H - 1) if white[y, x])
-    for y, x in q: bg[y, x] = True
-    while q:
-        cy, cx = q.popleft()
-        for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
-            if 0 <= ny < H and 0 <= nx < W and white[ny, nx] and not bg[ny, nx]:
-                bg[ny, nx] = True; q.append((ny, nx))
-    return np.dstack([arr, np.where(bg, 0, 255)]).astype(np.uint8)
-save("window-dialog-blank", Image.fromarray(clear_white_border(wd), "RGBA"), True)
-rect(RETRO, (577, 361, 624, 391), "window-ok")
+# Window dialog: the chrome is HTML/CSS now; the close glyph is still used by toasts
 rect(RETRO, (636, 296, 653, 311), "window-close")
 
-# Winamp with fields blanked so live text can sit on top
+# Winamp and Sound Recorder chrome are HTML/CSS now; only their decorative pictures are sliced.
 wa = np.asarray(RETRO.crop((25, 952, 384, 1086))).copy()
 X, Y = 25, 952
-def fill(x0, y0, x1, y1, src):
-    wa[y0 - Y:y1 - Y, x0 - X:x1 - X] = wa[src[1] - Y, src[0] - X]
-fill(168, 966, 378, 981, (200, 973))       # song title LCD
-fill(168, 989, 222, 1002, (220, 995))      # 262Kbps
-fill(228, 989, 296, 1002, (290, 995))      # 44KHz
-fill(303, 989, 378, 1002, (376, 995))      # Mono / Stereo
-for yy in range(1030, 1045):                 # seek thumb: copy each row from the empty trough
-    wa[yy - Y, 44 - X:86 - X] = wa[yy - Y, 200 - X]
 # visualiser: mirror the icy left half over the "KEY" lettering
 vx0, vx1, vy0, vy1 = 36 - X, 159 - X, 967 - Y, 1023 - Y
 mid = (vx0 + vx1) // 2
 wa[vy0:vy1, mid:vx1] = wa[vy0:vy1, vx0:vx0 + (vx1 - mid)][:, ::-1]
-save("winamp-blank", Image.fromarray(wa).convert("RGBA"), True)
-rect(RETRO, (45, 1032, 82, 1042), "winamp-seek-thumb")
-
-# Sound Recorder with title text, readouts and slider thumb blanked
-sr = np.asarray(RETRO.crop((300, 417, 481, 517))).copy()
-X, Y = 300, 417
-def sfill(x0, y0, x1, y1, src):
-    sr[y0 - Y:y1 - Y, x0 - X:x1 - X] = sr[src[1] - Y, src[0] - X]
-for yy in range(419, 430):                  # "Logoff - Sound Recorder" title text
-    sr[yy - Y, 312 - X:441 - X] = sr[yy - Y, 441 - X]
-sfill(309, 449, 344, 470, (342, 459))      # Position readout
-sfill(437, 449, 473, 470, (472, 459))      # Length readout
-for yy in range(476, 494):                  # slider thumb: copy each row from the bare groove
-    sr[yy - Y, 309 - X:324 - X] = sr[yy - Y, 340 - X]
-save("sound-recorder-blank", Image.fromarray(sr).convert("RGBA"), True)
-rect(RETRO, (311, 477, 320, 492), "sound-thumb")
+save("winamp-visual", Image.fromarray(wa[vy0:vy1, vx0:vx1]).convert("RGBA"), False)
+apple = np.asarray(RETRO.crop((355, 1058, 377, 1079))).copy()
+# Grey player face around the logo → transparent, so it sits on the CSS-drawn face.
+lo, hi = apple.min(axis=2).astype(int), apple.max(axis=2).astype(int)
+save("winamp-apple", Image.fromarray(np.dstack([apple, np.where((hi - lo < 22) & (lo > 140), 0, 255)]).astype(np.uint8), "RGBA"), False)
+rect(RETRO, (301, 418, 311, 427), "sound-recorder-icon")
 
 json.dump(manifest, open(os.path.join(OUT, "elements", "manifest.json"), "w"), indent=1)
 print(len(manifest), "elements")

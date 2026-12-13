@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
-import { Art } from "../aero/Art";
+import { W98Glyph } from "./W98Glyph";
 
 /** Lets <Window> render as a Win9x group box when it sits inside a Help Topics frame. */
 export const RetroContext = createContext(false);
@@ -9,10 +9,10 @@ export const useRetro = () => useContext(RetroContext);
 
 export type HelpTab = "contents" | "index" | "find";
 
-const TABS: { id: HelpTab; art: "help-tab-contents" | "help-tab-index" | "help-tab-find"; label: string }[] = [
-  { id: "contents", art: "help-tab-contents", label: "Contents" },
-  { id: "index", art: "help-tab-index", label: "Index" },
-  { id: "find", art: "help-tab-find", label: "Find" },
+const TABS: { id: HelpTab; label: string }[] = [
+  { id: "contents", label: "Contents" },
+  { id: "index", label: "Index" },
+  { id: "find", label: "Find" },
 ];
 
 interface HelpTopicsFrameProps {
@@ -30,7 +30,7 @@ interface HelpTopicsFrameProps {
   onHelp?: () => void;
 }
 
-/** The classic grey "Help Topics" window, rebuilt from the sliced reference artwork. */
+/** The classic grey "Help Topics" window. */
 export function HelpTopicsFrame({ title, tabLabels, tab: controlled, onTabChange, hint, children, onOpen, openLabel, onPrint, onCancel, onHelp }: HelpTopicsFrameProps) {
   const [own, setOwn] = useState<HelpTab>("contents");
   const tab = controlled ?? own;
@@ -39,15 +39,15 @@ export function HelpTopicsFrame({ title, tabLabels, tab: controlled, onTabChange
 
   return (
     <section className="w9x window-in mx-auto w-full max-w-[1180px] pb-1" aria-label={`Help Topics: ${title}`}>
-      <div className="w9x-title" style={{ backgroundImage: "url(/reference/elements/help-title-bg.png)" }}>
+      <div className="w9x-title">
         <span className="min-w-0 flex-1 truncate">Help Topics: {title}</span>
         {onHelp && (
-          <button type="button" className="w9x-bitmap-btn" onClick={onHelp} aria-label="Help tips from the cat" title="Tips">
-            <Art name="help-btn-help" h={22} />
+          <button type="button" className="w98-btn w98-cap h-[22px] w-[20px] text-[13px]" onClick={onHelp} aria-label="Help tips from the cat" title="Tips">
+            <span aria-hidden>?</span>
           </button>
         )}
-        <button type="button" className="w9x-bitmap-btn" onClick={onCancel} aria-label="Close and go to the Dashboard" title="Close">
-          <Art name="help-btn-close" h={22} />
+        <button type="button" className="w98-btn w98-cap h-[22px] w-[24px]" onClick={onCancel} aria-label="Close and go to the Dashboard" title="Close">
+          <W98Glyph name="close" className="h-[14px] w-[14px]" />
         </button>
       </div>
 
@@ -70,7 +70,7 @@ export function HelpTopicsFrame({ title, tabLabels, tab: controlled, onTabChange
               if (e.key === "ArrowLeft") setTab(TABS[(i + 2) % 3].id);
             }}
           >
-            <Art name={t.art} h={t.id === "contents" ? 32 : 28} />
+            {t.label}
           </button>
         ))}
       </div>
@@ -85,14 +85,18 @@ export function HelpTopicsFrame({ title, tabLabels, tab: controlled, onTabChange
       </div>
 
       <div className="no-print flex flex-wrap justify-end gap-2 px-3 py-2.5">
-        <button type="button" className="w9x-bitmap-btn" onClick={onOpen} aria-label={openLabel} title={openLabel}>
-          <Art name="help-btn-open" h={38} />
+        <button type="button" className="w98-btn h-[38px] w-[96px]" onClick={onOpen} aria-label={openLabel} title={openLabel}>
+          <span>
+            <u>O</u>pen
+          </span>
         </button>
-        <button type="button" className="w9x-bitmap-btn" onClick={onPrint ?? (() => window.print())} aria-label="Print" title="Print">
-          <Art name="help-btn-print" h={38} />
+        <button type="button" className="w98-btn h-[38px] w-[96px]" onClick={onPrint ?? (() => window.print())} aria-label="Print" title="Print">
+          <span>
+            <u>P</u>rint...
+          </span>
         </button>
-        <button type="button" className="w9x-bitmap-btn" onClick={onCancel} aria-label="Cancel — back to the Dashboard" title="Back to Dashboard">
-          <Art name="help-btn-cancel" h={38} />
+        <button type="button" className="w98-btn h-[38px] w-[96px]" onClick={onCancel} aria-label="Cancel — back to the Dashboard" title="Back to Dashboard">
+          <span>Cancel</span>
         </button>
       </div>
     </section>

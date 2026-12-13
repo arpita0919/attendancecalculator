@@ -79,8 +79,8 @@ npm run lint
 
 The UI is skinned with the images in `reference/` (the Bliss wallpaper and two sticker-collage sheets; kept locally, not committed).
 `scripts/slice-reference.py` cuts every sticker/widget into its own transparent PNG under
-`public/reference/elements/` (75 elements, plus blanked versions of the Winamp, Sound Recorder and "Window"
-dialogs so live text can sit on them). Re-run it after changing the sheets:
+`public/reference/elements/` (stickers, icons and decorative pictures; the Win98 window chrome — title bars,
+menus, tabs and buttons — is real HTML/CSS). Re-run it after changing the sheets:
 
 ```bash
 python3 scripts/slice-reference.py reference public/reference
