@@ -51,6 +51,24 @@ export function fmtPct(p: number, digits = 1): string {
 
 /* ───────────────────────── subjects ───────────────────────── */
 
+/**
+ * Splits an ERP course code off the front of a subject name:
+ * "26CSE0105-Structured Programming Concepts" → { code: "26CSE0105", name: "Structured Programming Concepts" }.
+ * A code mixes letters and digits ("CS301", "CSE-201", "21MAT101"), so names like
+ * "EM-III" or "C++ Programming" are left alone.
+ */
+export function splitCourseCode(full: string): { code: string | null; name: string } {
+  const m = /^\s*([A-Za-z0-9]+(?:[-/.]\d[A-Za-z0-9]*)?)\s*(?:[-–—:|]\s*|\s+)(.+)$/.exec(full);
+  if (m) {
+    const code = m[1];
+    const rest = m[2].trim();
+    const digits = code.replace(/\D/g, "").length;
+    const lettersInCode = code.replace(/[^A-Za-z]/g, "").length;
+    if (digits >= 2 && lettersInCode >= 2 && code.length <= 15 && rest.replace(/[^A-Za-z]/g, "").length >= 3) return { code: code.toUpperCase(), name: rest };
+  }
+  return { code: null, name: full.trim() };
+}
+
 export function subjectKey(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, " ");
 }

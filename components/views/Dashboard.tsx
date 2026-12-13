@@ -188,7 +188,10 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex items-start justify-between gap-2">
-                      <h3 className="min-w-0 leading-snug font-semibold break-words">{s.name}</h3>
+                      <h3 className="min-w-0 leading-snug font-semibold break-words">
+                        {s.name}
+                        {state.subjects[i].code && <span className="ml-1.5 align-middle text-[0.7rem] font-normal text-ink-faint tabular-nums">{state.subjects[i].code}</span>}
+                      </h3>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span className={`pill ${MOOD_PILL[mood]}`}>{BUDDY_LABEL[mood]}</span>
                         <button

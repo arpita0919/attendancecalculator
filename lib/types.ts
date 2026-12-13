@@ -24,6 +24,8 @@ export interface SubjectRecord {
   sample?: boolean;
   /** Confirmed as the user's own (ERP import or a manual edit): never mistaken for sample data. */
   own?: boolean;
+  /** The ERP's course code ("26CSE0105"), kept apart from the name; shown as a small label. */
+  code?: string;
 }
 
 export interface AppSettings {

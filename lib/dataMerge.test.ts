@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearSample, hasSample, isSampleSlot, isSampleSubject, normalizeState, planTimetableSave, withoutOrphans } from "./dataMerge";
+import { clearSample, hasSample, isSampleSlot, isSampleSubject, normalizeState, planTimetableSave, splitStoredCodes, withoutOrphans } from "./dataMerge";
 import { importErp } from "./erpOcr";
 import { emptyState, sampleState } from "./sample";
 import { parseStateWithNotice } from "./store";
@@ -160,5 +160,31 @@ describe("ERP import over sample data", () => {
     expect(r.sampleCleared).toBe(false);
     expect(r.subjects.map((x) => [x.name, x.attended, x.total])).toEqual([["SPC", 30, 40]]);
     expect(r.slots).toHaveLength(1);
+  });
+});
+
+describe("course codes saved inside subject names", () => {
+  const subj = (id: string, name: string, extra: Partial<SubjectRecord> = {}): SubjectRecord => ({ id, name, attended: 10, total: 12, own: true, ...extra });
+  const slot = (id: string, subject: string): TimetableSlot => ({ id, day: "Mon", subject, startTime: "09:00", endTime: "10:00", lectureWeight: 1 });
+
+  it("moves the code out of the name, and timetable classes follow the rename", () => {
+    const out = splitStoredCodes([subj("a", "26CSE0105-Structured Programming Concepts"), subj("b", "Operating Systems")], [slot("s1", "26CSE0105-Structured Programming Concepts"), slot("s2", "Operating Systems")]);
+    expect(out.subjects[0]).toMatchObject({ id: "a", name: "Structured Programming Concepts", code: "26CSE0105", attended: 10, total: 12 });
+    expect(out.subjects[1]).toEqual(subj("b", "Operating Systems"));
+    expect(out.slots.map((t) => t.subject)).toEqual(["Structured Programming Concepts", "Operating Systems"]);
+  });
+
+  it("doesn't merge into a subject that already has the clean name", () => {
+    const subjects = [subj("a", "26CSE0107-Data Structures"), subj("b", "Data Structures")];
+    expect(splitStoredCodes(subjects, []).subjects).toEqual(subjects);
+  });
+
+  it("runs when saved data loads, and only once", () => {
+    const state: AppState = { ...emptyState(), subjects: [subj("a", "26CSE0105-Structured Programming Concepts")], slots: [slot("s1", "26CSE0105-Structured Programming Concepts")] };
+    const once = normalizeState(state).state;
+    expect(once.subjects[0]).toMatchObject({ name: "Structured Programming Concepts", code: "26CSE0105" });
+    expect(once.slots[0].subject).toBe("Structured Programming Concepts");
+    expect(normalizeState(once).state).toEqual(once);
+    expect(parseStateWithNotice(JSON.parse(JSON.stringify(once))).state.subjects[0].code).toBe("26CSE0105");
   });
 });

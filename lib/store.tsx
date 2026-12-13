@@ -26,6 +26,7 @@ const SubjectSchema = z.object({
   total: z.number().int().min(0),
   sample: z.boolean().optional().catch(undefined),
   own: z.boolean().optional().catch(undefined),
+  code: z.string().optional().catch(undefined),
 });
 
 const StateSchema = z.object({
@@ -40,9 +41,10 @@ const StateSchema = z.object({
   updatedAt: z.string().nullable().catch(null),
 });
 
-const dropUndefinedSample = <T extends { sample?: boolean; own?: boolean }>(x: T): T => {
+const dropUndefinedSample = <T extends { sample?: boolean; own?: boolean; code?: string }>(x: T): T => {
   if (x.sample === undefined) delete x.sample;
   if ("own" in x && x.own !== true) delete x.own;
+  if ("code" in x && !x.code) delete x.code;
   return x;
 };
 

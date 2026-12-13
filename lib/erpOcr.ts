@@ -9,15 +9,17 @@
  * banded around each line that carries the attendance numbers, so a course
  * name wrapped onto two lines still lands in its row.
  */
-import { bestMatch, nameSimilarity, subjectKey, uid } from "./attendance";
+import { bestMatch, nameSimilarity, splitCourseCode, subjectKey, uid } from "./attendance";
 import { deskew, groupRows, median, splitCells, type OcrWord } from "./ocrLayout";
 import type { CellFlag } from "./timetableOcr";
 import { clearSample, isNA, isSampleLike, isSampleSubject } from "./dataMerge";
 import type { SubjectRecord, TimetableSlot } from "./types";
 
 export interface ErpRow {
-  /** Course name as read (cleaned up). */
+  /** Course name as read (cleaned up, course code removed). */
   course: string;
+  /** The course code that prefixed the name in the ERP ("26CSE0105"), if any. */
+  code: string | null;
   attended: number | null;
   delivered: number | null;
   /** Percentage as the ERP printed it, if readable. */
@@ -265,7 +267,7 @@ function readWithHeader(words: OcrWord[], lines: OcrWord[][], header: Header, li
       const n = ws.reduce((s, w) => s + w.text.length, 0) || 1;
       return ws.reduce((s, w) => s + w.confidence * w.text.length, 0) / n;
     };
-    const course = cleanCourse(text("course"));
+    const { name: course, code } = splitCourseCode(cleanCourse(text("course")));
     const a = text("attended");
     const d = text("delivered");
     const p = text("percent");
@@ -277,16 +279,16 @@ function readWithHeader(words: OcrWord[], lines: OcrWord[][], header: Header, li
       skipped.push({ course, reason: "N/A" });
       return;
     }
-    rows.push(finishRow(course, parseCount(a), parseCount(d), p ? parsePercent(p) : null, confOf("course")));
+    rows.push(finishRow(course, code, parseCount(a), parseCount(d), p ? parsePercent(p) : null, confOf("course")));
   });
   return { rows, skipped };
 }
 
-function finishRow(course: string, attended: number | null, delivered: number | null, percent: number | null, courseConf: number): ErpRow {
+function finishRow(course: string, code: string | null, attended: number | null, delivered: number | null, percent: number | null, courseConf: number): ErpRow {
   const check = checkCounts(attended, delivered, percent);
-  if (!course) return { course, attended, delivered, percent, flag: "unrecognised", reason: "Course name not readable", suggestion: check.suggestion };
-  if (check.flag === "ok" && courseConf < 60) return { course, attended, delivered, percent, flag: "low", reason: `Course name hard to read (${Math.round(courseConf)}% sure)`, suggestion: null };
-  return { course, attended, delivered, percent, ...check };
+  if (!course) return { course, code, attended, delivered, percent, flag: "unrecognised", reason: "Course name not readable", suggestion: check.suggestion };
+  if (check.flag === "ok" && courseConf < 60) return { course, code, attended, delivered, percent, flag: "low", reason: `Course name hard to read (${Math.round(courseConf)}% sure)`, suggestion: null };
+  return { course, code, attended, delivered, percent, ...check };
 }
 
 /** No header found: take lines ending in "attended delivered percent" and the most name-like cell as the course. */
@@ -304,11 +306,11 @@ function readByShape(lines: OcrWord[][]): Omit<ErpParse, "headerFound" | "nearly
       .slice(0, -3)
       .filter((c) => !/^(dr|prof|mr|mrs|ms)\b/i.test(c.text) && !/\d/.test(c.text))
       .sort((x, y) => y.text.replace(/[^A-Za-z]/g, "").length - x.text.replace(/[^A-Za-z]/g, "").length);
-    const course = cleanCourse(named[0]?.text ?? "");
+    const { name: course, code } = splitCourseCode(cleanCourse(named[0]?.text ?? ""));
     if (TOTAL_RE.test(course)) skipped.push({ course, reason: "Totals row" });
     else if (na >= 2) skipped.push({ course, reason: "N/A" });
     else {
-      const r = finishRow(course, a, d, p, named[0]?.conf ?? 0);
+      const r = finishRow(course, code, a, d, p, named[0]?.conf ?? 0);
       rows.push(r.flag === "ok" ? { ...r, flag: "low", reason: "Table header not found — check the course name" } : r);
     }
   }
@@ -355,6 +357,8 @@ export function matchCourses(rows: Pick<ErpRow, "course">[], subjects: SubjectRe
 
 export interface ErpDecision {
   course: string;
+  /** Course code from the ERP, stored on the subject as a label. */
+  code?: string | null;
   attended: number;
   delivered: number;
   /** Existing subject to update, or null for a new subject named after the course. */
@@ -385,7 +389,8 @@ export function applyErp(subjects: SubjectRecord[], decisions: ErpDecision[]): S
       target.total = d.delivered;
       target.own = true;
       delete target.sample;
-    } else if (d.course.trim()) out.push({ id: uid(), name: d.course.trim(), attended, total: d.delivered, own: true });
+      if (d.code) target.code = d.code;
+    } else if (d.course.trim()) out.push({ id: uid(), name: d.course.trim(), attended, total: d.delivered, own: true, ...(d.code ? { code: d.code } : {}) });
   }
   return out;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyErp, checkCounts, cleanCourse, duplicateTargets, isNA, matchCourses, parseCount, parseErpOcr, parsePercent, type ErpDecision } from "./erpOcr";
 import { wordsFromText } from "./ocrLayout";
+import { splitCourseCode } from "./attendance";
 import type { SubjectRecord } from "./types";
 import erpWords from "./__fixtures__/erp-attendance.words.json";
 
@@ -195,5 +196,56 @@ describe("rows that aren't real courses", () => {
       { course: "Maths", attended: 0, delivered: 0, subjectId: null },
     ]);
     expect(out).toEqual([]);
+  });
+});
+
+describe("course codes in ERP names", () => {
+  it.each([
+    ["26CSE0105-Structured Programming Concepts", "26CSE0105", "Structured Programming Concepts"],
+    ["26CSE0105 - Structured Programming Concepts", "26CSE0105", "Structured Programming Concepts"],
+    ["CS301 Data Structures", "CS301", "Data Structures"],
+    ["CSE-201: Database Management Systems", "CSE-201", "Database Management Systems"],
+    ["21mat101 – Engineering Mathematics-III", "21MAT101", "Engineering Mathematics-III"],
+  ])("%s → code %s, name %s", (full, code, name) => {
+    expect(splitCourseCode(full)).toEqual({ code, name });
+  });
+
+  it.each(["EM-III Tutorial", "C++ Programming", "Engineering Mathematics-III", "MATH2 Calculus", "3D Modelling", "Data Structures Lab"])("leaves %s alone", (full) => {
+    expect(splitCourseCode(full)).toEqual({ code: null, name: full });
+  });
+
+  it("strips the code from parsed rows and keeps it alongside", () => {
+    const r = parseErpOcr(
+      wordsFromText(`
+ #   Course Name                                   Lecture     Lecture      Percentage
+                                                   Attended    Delivered
+ 1   26CSE0105-Structured Programming Concepts     32          40           80.00
+ 2   26CSE0107-Data Structures                     27          38           71.05
+`),
+    );
+    expect(r.rows.map((x) => [x.course, x.code])).toEqual([
+      ["Structured Programming Concepts", "26CSE0105"],
+      ["Data Structures", "26CSE0107"],
+    ]);
+  });
+
+  it("saves the clean name with the code as a label, and adds the code to matched subjects", () => {
+    const subjects: SubjectRecord[] = [{ id: "spc", name: "SPC", attended: 0, total: 0 }];
+    const out = applyErp(subjects, [
+      { course: "Structured Programming Concepts", code: "26CSE0105", attended: 32, delivered: 40, subjectId: "spc" },
+      { course: "Data Structures", code: "26CSE0107", attended: 27, delivered: 38, subjectId: null },
+    ]);
+    expect(out[0]).toMatchObject({ name: "SPC", code: "26CSE0105", attended: 32, total: 40 });
+    expect(out[1]).toMatchObject({ name: "Data Structures", code: "26CSE0107" });
+  });
+
+  it("matches the clean course name to a timetable code", () => {
+    const subjects: SubjectRecord[] = [{ id: "spc", name: "SPC", attended: 0, total: 0 }];
+    const [row] = parseErpOcr(wordsFromText(`
+ #   Course Name                                   Lecture     Lecture      Percentage
+                                                   Attended    Delivered
+ 1   26CSE0105-Structured Programming Concepts     32          40           80.00
+`)).rows;
+    expect(matchCourses([row], subjects)[0]).toMatchObject({ subjectId: "spc", sure: true });
   });
 });

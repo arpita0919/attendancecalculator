@@ -47,7 +47,7 @@ export function ErpReview({ parse, preview, subjects, onClose, onRescan, onSave 
       }),
     );
 
-  const decisions: ErpDecision[] = rows.map((r) => ({ course: r.course.trim(), attended: r.attended ?? 0, delivered: r.delivered ?? 0, subjectId: r.target === NEW ? null : r.target }));
+  const decisions: ErpDecision[] = rows.map((r) => ({ course: r.course.trim(), code: r.code, attended: r.attended ?? 0, delivered: r.delivered ?? 0, subjectId: r.target === NEW ? null : r.target }));
   const dups = duplicateTargets(decisions);
   const problems = rows.map((r) => {
     if (r.attended === null || r.delivered === null) return "Enter attended and delivered";
@@ -128,6 +128,7 @@ export function ErpReview({ parse, preview, subjects, onClose, onRescan, onSave 
                   <tr key={r.key} className={`align-top ${rowBg}`}>
                     <td className="border-t border-sky-200/70 px-2 py-2">
                       <input className="aero-input w-full" value={r.course} aria-label={`Course name, row ${i + 1}`} onChange={(e) => update(r.key, { course: e.target.value })} />
+                      {r.code && <span className="mt-0.5 block text-[0.7rem] text-ink-faint tabular-nums">{r.code}</span>}
                     </td>
                     <td className="border-t border-sky-200/70 px-2 py-2">
                       <div className="flex items-center gap-1.5">

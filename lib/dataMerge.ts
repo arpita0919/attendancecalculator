@@ -3,7 +3,7 @@
  * user's own data, clearing it when real data arrives, and finding subjects
  * a new timetable dropped. Pure: no React, no storage.
  */
-import { subjectKey, uid } from "./attendance";
+import { splitCourseCode, subjectKey, uid } from "./attendance";
 import { SAMPLE_SLOTS, SAMPLE_SUBJECTS } from "./sample";
 import type { AppState, SubjectRecord, TimetableSlot } from "./types";
 
@@ -97,11 +97,32 @@ const isStrayNA = (s: SubjectRecord, slots: TimetableSlot[]) => isNA(s.name) && 
  * - if real data (a class or subject of the user's own) is saved next to
  *   sample data, clears the sample, drifted sample subjects included.
  */
+/**
+ * Moves ERP course codes out of subject names saved before codes were split off:
+ * "26CSE0105-Structured Programming Concepts" → name "Structured Programming Concepts",
+ * code "26CSE0105". Timetable classes using the old name follow it. A name is left as
+ * it is if another subject already has the clean name (no silent merges).
+ */
+export function splitStoredCodes(subjects: SubjectRecord[], slots: TimetableSlot[]): { subjects: SubjectRecord[]; slots: TimetableSlot[] } {
+  const renamed = new Map<string, string>();
+  const taken = new Set(subjects.map((s) => subjectKey(s.name)));
+  const out = subjects.map((s) => {
+    const { code, name } = splitCourseCode(s.name);
+    if (!code || taken.has(subjectKey(name))) return s;
+    taken.add(subjectKey(name));
+    renamed.set(subjectKey(s.name), name);
+    return { ...s, name, code: s.code ?? code };
+  });
+  if (!renamed.size) return { subjects, slots };
+  return { subjects: out, slots: slots.map((t) => (renamed.has(subjectKey(t.subject)) ? { ...t, subject: renamed.get(subjectKey(t.subject))! } : t)) };
+}
+
 export function normalizeState(state: AppState): { state: AppState; notice: string | null } {
   const flagS = (s: SubjectRecord): SubjectRecord => (isSampleSubject(s) ? { ...s, sample: true } : s);
   const flagT = (s: TimetableSlot): TimetableSlot => (isSampleSlot(s) ? { ...s, sample: true } : s);
-  let slots = state.slots.map(flagT);
-  let subjects = state.subjects.map(flagS).filter((s) => !isStrayNA(s, slots));
+  const split = splitStoredCodes(state.subjects, state.slots);
+  let slots = split.slots.map(flagT);
+  let subjects = split.subjects.map(flagS).filter((s) => !isStrayNA(s, slots));
   let notice: string | null = null;
   if (hasRealData({ subjects, slots }) && hasSample({ subjects, slots })) {
     ({ subjects, slots } = clearSample(subjects, slots));
