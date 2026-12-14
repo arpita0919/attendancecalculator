@@ -51,7 +51,7 @@ export function WinampMeter({ pct, target, health, attended, total, streak, best
   return (
     <div className="relative w-full [container-type:inline-size]" style={{ aspectRatio: `${W} / ${H}` }} role="group" aria-label={`Overall attendance ${fmtPct(pct)}, ${attended} of ${total} lectures`}>
       <div className="wa-face absolute inset-0 drop-shadow-[0_10px_20px_rgb(0_30_80/0.45)]" />
-      <Art name="winamp-visual" w={246} className="h-full w-full" style={box(11, 15, 123, 56)} />
+      <Art name="winamp-visual" w={246} className="wa-screen h-full w-full" style={box(11, 15, 123, 56)} />
       <div aria-hidden style={box(141, 12, 211, 21)} className="wa-well" />
       <div aria-hidden style={box(141, 35, 57, 16)} className="wa-well" />
       <div aria-hidden style={box(201, 35, 69, 16)} className="wa-well" />
@@ -65,10 +65,10 @@ export function WinampMeter({ pct, target, health, attended, total, streak, best
           ))}
         </div>
         <div className="relative flex h-full flex-col items-center justify-start pt-[3%]">
-          <span className="lcd font-bold text-[#062a63] [text-shadow:0_0_6px_#fff,0_0_2px_#fff]" style={{ fontSize: u(25) }}>
+          <span className="lcd font-bold text-[#062a63] [text-shadow:0_0_6px_#fff,0_0_2px_#fff] dark:text-[#d8efff] dark:[text-shadow:0_0_6px_rgb(60_160_255/0.85),0_0_2px_rgb(60_160_255/0.6)]" style={{ fontSize: u(25) }}>
             {fmtPct(pct)}
           </span>
-          <span className="lcd text-[#0b3f86] [text-shadow:0_0_4px_#fff]" style={{ fontSize: u(8) }}>
+          <span className="lcd text-[#0b3f86] [text-shadow:0_0_4px_#fff] dark:text-[#b9dcff] dark:[text-shadow:0_0_4px_rgb(60_160_255/0.8)]" style={{ fontSize: u(8) }}>
             OVERALL · {attended}/{total}
           </span>
         </div>
