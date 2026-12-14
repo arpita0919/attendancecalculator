@@ -15,6 +15,7 @@ import { Window } from "../aero/Window";
 import { StreakRecorder } from "../retro/StreakRecorder";
 import { WinampMeter } from "../retro/WinampMeter";
 import { NAV } from "../aero/Taskbar";
+import { useDesk } from "../aero/Desktop";
 import { DeleteSubject } from "./DeleteSubject";
 
 export const HEALTH_LABEL: Record<Health, string> = { safe: "Safe", ontrack: "On track", below: "Below target" };
@@ -32,6 +33,7 @@ function plural(n: number, one: string, many = `${one}s`) {
 export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
   const { state, isEmpty, loadSample, setSubjects, hasSample, clearSample, deleteSubject } = useStore();
   const toast = useToast();
+  const desk = useDesk();
   const [deleting, setDeleting] = useState<SubjectRecord | null>(null);
   const streak = useStreak();
   const target = state.settings.target;
@@ -70,6 +72,9 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
                 >
                   Load sample data
                 </GelButton>
+                <GelButton tone="silver" icon={<Art name="flip-phone" h={20} />} onClick={desk.importBackup}>
+                  Restore a backup
+                </GelButton>
               </div>
             </div>
           </div>
@@ -93,8 +98,8 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
       action: {
         label: "Undo",
         onClick: () => {
-          setSubjects((list) => applyMark(list, id, present, true));
-          undoMark(markId);
+          // undoMark refuses once the data has been reset or restored since, so a stale toast can't touch it.
+          if (undoMark(markId)) setSubjects((list) => applyMark(list, id, present, true));
         },
       },
     });
@@ -265,6 +270,23 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
           </ul>
         )}
       </Window>
+
+      {/* ── Backup: everything lives in localStorage, so offer a file copy where people actually look ── */}
+      <div className="glass flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 text-sm" style={{ borderRadius: 16 }}>
+        <Art name="nokia" h={26} />
+        <p className="min-w-0 flex-1">
+          <b>Back up your data.</b> <span className="text-ink-soft">It’s stored only in this browser; clearing it wipes your timetable, attendance and streak.</span>
+        </p>
+        <div className="flex gap-2">
+          <GelButton size="sm" icon={<Art name="nokia" h={18} />} onClick={desk.exportBackup}>
+            Export
+          </GelButton>
+          <GelButton size="sm" tone="silver" icon={<Art name="flip-phone" h={18} />} onClick={desk.importBackup}>
+            Import
+          </GelButton>
+        </div>
+      </div>
+
       <DeleteSubject
         subject={deleting}
         classes={deleting ? state.slots.filter((sl) => subjectKey(sl.subject) === subjectKey(deleting.name)).length : 0}

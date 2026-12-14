@@ -69,7 +69,6 @@ export function UploadSetup() {
   /** The scan that currently owns each card; a second click while one runs is ignored. */
   const running = useRef<Partial<Record<Kind, symbol>>>({});
   const desk = useDesk();
-  const importRef = useRef<HTMLInputElement>(null);
 
   const setCard = (k: Kind, patch: Partial<CardState>) => setCards((c) => ({ ...c, [k]: { ...c[k], ...patch } }));
 
@@ -289,32 +288,17 @@ export function UploadSetup() {
         </Window>
 
         <Window id="backup" title="JSON backup" icon={<Art name="nokia" h={26} />}>
-          <p className="mb-3 text-sm text-ink-soft">Your data lives in this browser. Export a copy to move it to another device.</p>
+          <p className="mb-3 text-sm text-ink-soft">
+            Your data lives only in this browser, so clearing it wipes everything. Export a copy (timetable, attendance, settings and streak) to keep it safe or move it to
+            another device.
+          </p>
           <div className="flex flex-wrap gap-2">
-            <GelButton size="sm" icon={<Art name="nokia" h={24} />} onClick={store.exportJSON} disabled={store.isEmpty}>
+            <GelButton size="sm" icon={<Art name="nokia" h={24} />} onClick={desk.exportBackup} disabled={store.isEmpty}>
               Export JSON
             </GelButton>
-            <GelButton size="sm" tone="silver" icon={<Art name="flip-phone" h={24} />} onClick={() => importRef.current?.click()}>
+            <GelButton size="sm" tone="silver" icon={<Art name="flip-phone" h={24} />} onClick={desk.importBackup}>
               Import JSON
             </GelButton>
-            <input
-              ref={importRef}
-              type="file"
-              accept="application/json,.json"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (!f) return;
-                try {
-                  await store.importJSON(f);
-                  toast("Backup restored.", "success");
-                } catch {
-                  toast("That file isn’t a valid attendance backup.", "error");
-                }
-              }}
-            />
           </div>
           {!store.isEmpty && (
             <button type="button" className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#c8411f] underline-offset-2 hover:underline" onClick={desk.openReset}>

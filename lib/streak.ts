@@ -18,15 +18,18 @@ const EMPTY: Streak = { current: 0, best: 0, history: [] };
 const listeners = new Set<() => void>();
 let cache: Streak | null = null;
 
+/** Validates untrusted JSON (localStorage or a backup file) into a Streak, or null if it isn't one. */
+export function parseStreak(raw: unknown): Streak | null {
+  const v = raw && typeof raw === "object" ? (raw as Partial<Streak>) : null;
+  if (!v || !Number.isFinite(v.current) || !Number.isFinite(v.best) || !Array.isArray(v.history)) return null;
+  return { current: Math.max(0, v.current!), best: Math.max(0, v.best!), history: v.history.filter((x) => x === 0 || x === 1).slice(-40) as (0 | 1)[] };
+}
+
 function read(): Streak {
   if (cache) return cache;
   try {
     const raw = localStorage.getItem(KEY);
-    const v = raw ? (JSON.parse(raw) as Partial<Streak>) : null;
-    cache =
-      v && Number.isFinite(v.current) && Number.isFinite(v.best) && Array.isArray(v.history)
-        ? { current: Math.max(0, v.current!), best: Math.max(0, v.best!), history: v.history.filter((x) => x === 0 || x === 1).slice(-40) as (0 | 1)[] }
-        : EMPTY;
+    cache = (raw && parseStreak(JSON.parse(raw))) || EMPTY;
   } catch {
     cache = EMPTY;
   }
@@ -81,8 +84,13 @@ export function undoMark(id: number): boolean {
 }
 
 export function resetStreak() {
+  restoreStreak(EMPTY);
+}
+
+/** Replaces the streak wholesale (e.g. from a backup). Earlier taps can no longer be undone. */
+export function restoreStreak(next: Streak) {
   recent.length = 0;
-  write(EMPTY);
+  write(next);
 }
 
 /** The streak right now, outside React. */

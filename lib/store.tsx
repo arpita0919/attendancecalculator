@@ -101,8 +101,8 @@ interface Store {
   /** Removes the sample subjects and classes, keeping everything else. */
   clearSample: () => void;
   reset: () => void;
-  exportJSON: () => void;
-  importJSON: (file: File) => Promise<void>;
+  /** Replaces everything with an imported backup's state (see lib/backup.ts). */
+  restore: (state: AppState) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -155,20 +155,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...s, subjects: c.subjects, slots: c.slots };
         }),
       reset: () => setState(emptyState()),
-      exportJSON: () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `attendance-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      },
-      importJSON: async (file) => {
-        const text = await file.text();
-        const next = parseState(JSON.parse(text));
-        setState(next);
-      },
+      restore: (next) => setState(next),
     }),
     [state, touch, loadNotice],
   );

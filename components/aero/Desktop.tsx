@@ -1,11 +1,13 @@
 "use client";
 
-import { createContext, memo, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { startOfToday } from "@/lib/attendance";
+import { backupFileName, backupJSON, importNeedsConfirm, parseBackup, type Backup } from "@/lib/backup";
 import { useStore } from "@/lib/store";
-import { resetStreak, useStreak } from "@/lib/streak";
+import { getStreak, resetStreak, restoreStreak, useStreak } from "@/lib/streak";
 import { buildTips } from "@/lib/tips";
 import { WindowDialog } from "../retro/WindowDialog";
+import { ConfirmRestoreBackup } from "../views/ConfirmRestoreBackup";
 import { Art } from "./Art";
 import { useToast } from "./Toast";
 
@@ -25,25 +27,87 @@ export function dragProps(item: DragItem) {
   };
 }
 
-/* ───────── desk context: reset dialog + mascot tips ───────── */
+/* ───────── desk context: reset dialog, JSON backup, mascot tips ───────── */
 
 interface Desk {
   openReset: () => void;
   toggleTips: () => void;
+  /** Downloads the timetable, attendance, settings and streak as a JSON file. */
+  exportBackup: () => void;
+  /** Opens a file picker for a backup; asks before it replaces real data. */
+  importBackup: () => void;
 }
-const DeskCtx = createContext<Desk>({ openReset: () => {}, toggleTips: () => {} });
+const DeskCtx = createContext<Desk>({ openReset: () => {}, toggleTips: () => {}, exportBackup: () => {}, importBackup: () => {} });
 export const useDesk = () => useContext(DeskCtx);
 
 export function DeskProvider({ children }: { children: ReactNode }) {
   const [resetOpen, setResetOpen] = useState(false);
   const [tipsOpen, setTipsOpen] = useState(false);
+  const [pending, setPending] = useState<Backup | null>(null);
+  const importRef = useRef<HTMLInputElement>(null);
   const store = useStore();
   const toast = useToast();
-  const desk = useMemo<Desk>(() => ({ openReset: () => setResetOpen(true), toggleTips: () => setTipsOpen((o) => !o) }), []);
+
+  // Read through a ref so the desk object stays stable while the data changes underneath it.
+  const stateRef = useRef(store.state);
+  useEffect(() => {
+    stateRef.current = store.state;
+  }, [store.state]);
+
+  const desk = useMemo<Desk>(
+    () => ({
+      openReset: () => setResetOpen(true),
+      toggleTips: () => setTipsOpen((o) => !o),
+      exportBackup: () => {
+        const blob = new Blob([backupJSON(stateRef.current, getStreak())], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = backupFileName();
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("Backup saved. Keep the file somewhere safe (cloud drive, email to yourself).", "success");
+      },
+      importBackup: () => importRef.current?.click(),
+    }),
+    [toast],
+  );
+
+  const restore = (backup: Backup) => {
+    store.restore(backup.state);
+    if (backup.streak) restoreStreak(backup.streak);
+    setPending(null);
+    toast("Backup restored.", "success");
+  };
 
   return (
     <DeskCtx.Provider value={desk}>
       {children}
+      <input
+        ref={importRef}
+        type="file"
+        accept="application/json,.json"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          let backup: Backup;
+          try {
+            backup = parseBackup(await f.text());
+          } catch {
+            toast("That file isn’t a valid attendance backup.", "error");
+            return;
+          }
+          if (importNeedsConfirm(stateRef.current)) setPending(backup);
+          else restore(backup);
+        }}
+      />
+      {pending && <ConfirmRestoreBackup current={store.state} backup={pending} onConfirm={() => restore(pending)} onCancel={() => setPending(null)} />}
       <RecycleBin onClick={() => setResetOpen(true)} />
       <Mascot open={tipsOpen} onToggle={() => setTipsOpen((o) => !o)} />
       <WindowDialog
