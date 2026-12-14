@@ -32,7 +32,7 @@ export function Modal({ open, title, icon, onClose, children, footer, wide }: Mo
         onClose();
       }}
       className={`glass m-auto w-[calc(100vw-24px)] overflow-hidden p-0 text-ink backdrop:bg-[rgb(0_40_90/0.35)] backdrop:backdrop-blur-[3px] ${wide ? "max-w-5xl" : "max-w-lg"}`}
-      style={{ maxHeight: "calc(100dvh - 24px)", background: "linear-gradient(180deg, rgb(255 255 255 / .86), rgb(236 248 255 / .8))" }}
+      style={{ maxHeight: "calc(100dvh - 24px)", background: "var(--modal-fill)" }}
     >
       {open && (
         <div className="flex max-h-[calc(100dvh-24px)] flex-col">

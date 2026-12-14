@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* night mode is a class on <html> (set before first paint), not just the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ═══════════════════════════════════════════════════════════════
    Frutiger Aero design tokens (2005–2010): azure sky, meadow green,
    aqua gel, frosted glass, white specular highlights.
@@ -39,6 +42,20 @@
   --glass-shadow: 0 18px 40px -12px rgb(0 45 100 / 0.45), 0 2px 6px rgb(0 45 100 / 0.18);
   --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.85);
   --glass-blur: 12px;
+
+  /* Win98 chrome */
+  --w98-face: #c0c0c0;
+  --w98-light: #ffffff;
+  --w98-hilite: #dfdfdf;
+  --w98-shadow: #808080;
+  --w98-dark: #0a0a0a;
+  --w98-text: #000;
+  --w98-well: #fff;
+  --w9x-face-c: #bebebe;
+  --w9x-shadow-c: #7b7b7b;
+
+  /* dialog fill (Modal) */
+  --modal-fill: linear-gradient(180deg, rgb(255 255 255 / 0.86), rgb(236 248 255 / 0.8));
 
   --radius-window: 14px;
   --radius-card: 12px;
@@ -673,19 +690,19 @@ body {
 
 /* ═════════════ Win9x chrome (Help Topics, Purrr, Window dialogs) ═════════════ */
 .w9x {
-  --w9x-face: #bebebe;
-  --w9x-light: #ffffff;
-  --w9x-shadow: #7b7b7b;
-  --w9x-dark: #0a0a0a;
+  --w9x-face: var(--w9x-face-c);
+  --w9x-light: var(--w98-light);
+  --w9x-shadow: var(--w9x-shadow-c);
+  --w9x-dark: var(--w98-dark);
   --w9x-navy: #030180;
   font-family: Tahoma, Verdana, "MS Sans Serif", Geneva, sans-serif;
-  color: #000;
+  color: var(--w98-text);
   background: var(--w9x-face);
   box-shadow:
     inset -1px -1px 0 var(--w9x-dark),
     inset 1px 1px 0 var(--w9x-light),
     inset -2px -2px 0 var(--w9x-shadow),
-    inset 2px 2px 0 #dfdfdf,
+    inset 2px 2px 0 var(--w98-hilite),
     0 18px 40px -12px rgb(0 30 80 / 0.55);
 }
 
@@ -704,19 +721,19 @@ body {
 }
 
 .w9x-sunken {
-  background: #fff;
+  background: var(--w98-well);
   box-shadow:
     inset 1px 1px 0 var(--w9x-shadow),
     inset -1px -1px 0 var(--w9x-light),
     inset 2px 2px 0 var(--w9x-dark),
-    inset -2px -2px 0 #dfdfdf;
+    inset -2px -2px 0 var(--w98-hilite);
 }
 
 .w9x-panel {
   box-shadow:
     inset 1px 1px 0 var(--w9x-light),
     inset -1px -1px 0 var(--w9x-dark),
-    inset 2px 2px 0 #dfdfdf,
+    inset 2px 2px 0 var(--w98-hilite),
     inset -2px -2px 0 var(--w9x-shadow);
 }
 
@@ -751,14 +768,14 @@ body {
   border: 0;
   border-radius: 3px 3px 0 0;
   background: var(--w9x-face);
-  color: #000;
+  color: var(--w98-text);
   font: inherit;
   font-size: 0.8rem;
   line-height: 1;
   cursor: pointer;
   box-shadow:
     inset 1px 1px 0 var(--w9x-light),
-    inset 2px 2px 0 #dfdfdf,
+    inset 2px 2px 0 var(--w98-hilite),
     inset -1px 0 0 var(--w9x-dark),
     inset -2px 0 0 var(--w9x-shadow);
   transform: translateY(3px);
@@ -782,33 +799,33 @@ body {
 }
 
 .w9x-tab:focus-visible {
-  outline: 1px dotted #000;
+  outline: 1px dotted var(--w98-text);
   outline-offset: -4px;
 }
 
 /* ═════════════ Win98 controls drawn with CSS (no bitmaps) ═════════════ */
 .w98-raised {
-  background: #c0c0c0;
+  background: var(--w98-face);
   box-shadow:
-    inset -1px -1px 0 #0a0a0a,
-    inset 1px 1px 0 #fff,
-    inset -2px -2px 0 #808080,
-    inset 2px 2px 0 #dfdfdf;
+    inset -1px -1px 0 var(--w98-dark),
+    inset 1px 1px 0 var(--w98-light),
+    inset -2px -2px 0 var(--w98-shadow),
+    inset 2px 2px 0 var(--w98-hilite);
 }
 
 .w98-sunken {
   box-shadow:
-    inset 1px 1px 0 #808080,
-    inset -1px -1px 0 #fff,
-    inset 2px 2px 0 #0a0a0a,
-    inset -2px -2px 0 #dfdfdf;
+    inset 1px 1px 0 var(--w98-shadow),
+    inset -1px -1px 0 var(--w98-light),
+    inset 2px 2px 0 var(--w98-dark),
+    inset -2px -2px 0 var(--w98-hilite);
 }
 
 /* thin one-pixel well, for status panels */
 .w98-field {
   box-shadow:
-    inset 1px 1px 0 #808080,
-    inset -1px -1px 0 #fff;
+    inset 1px 1px 0 var(--w98-shadow),
+    inset -1px -1px 0 var(--w98-light);
 }
 
 .w98-titlebar {
@@ -827,8 +844,8 @@ body {
   padding: 0 0.75em;
   border: 0;
   border-radius: 0;
-  background: #c0c0c0;
-  color: #000;
+  background: var(--w98-face);
+  color: var(--w98-text);
   font-family: Tahoma, "MS Sans Serif", Verdana, Geneva, sans-serif;
   font-size: 0.8rem;
   line-height: 1;
@@ -836,19 +853,19 @@ body {
   cursor: pointer;
   user-select: none;
   box-shadow:
-    inset -1px -1px 0 #0a0a0a,
-    inset 1px 1px 0 #fff,
-    inset -2px -2px 0 #808080,
-    inset 2px 2px 0 #dfdfdf;
+    inset -1px -1px 0 var(--w98-dark),
+    inset 1px 1px 0 var(--w98-light),
+    inset -2px -2px 0 var(--w98-shadow),
+    inset 2px 2px 0 var(--w98-hilite);
 }
 
 button.w98-btn:active,
 .w98-btn[data-pressed] {
   box-shadow:
-    inset -1px -1px 0 #fff,
-    inset 1px 1px 0 #0a0a0a,
-    inset -2px -2px 0 #dfdfdf,
-    inset 2px 2px 0 #808080;
+    inset -1px -1px 0 var(--w98-light),
+    inset 1px 1px 0 var(--w98-dark),
+    inset -2px -2px 0 var(--w98-hilite),
+    inset 2px 2px 0 var(--w98-shadow);
 }
 
 button.w98-btn:active > * {
@@ -856,24 +873,24 @@ button.w98-btn:active > * {
 }
 
 .w98-btn:focus-visible {
-  outline: 1px dotted #000;
+  outline: 1px dotted var(--w98-text);
   outline-offset: -4px;
 }
 
 /* the default button in a dialog has an extra black frame */
 .w98-btn-default {
   box-shadow:
-    inset 0 0 0 1px #0a0a0a,
-    inset -2px -2px 0 #0a0a0a,
-    inset 2px 2px 0 #fff,
-    inset -3px -3px 0 #808080,
-    inset 3px 3px 0 #dfdfdf;
+    inset 0 0 0 1px var(--w98-dark),
+    inset -2px -2px 0 var(--w98-dark),
+    inset 2px 2px 0 var(--w98-light),
+    inset -3px -3px 0 var(--w98-shadow),
+    inset 3px 3px 0 var(--w98-hilite);
 }
 
 button.w98-btn-default:active {
   box-shadow:
-    inset 0 0 0 1px #0a0a0a,
-    inset 2px 2px 0 #808080;
+    inset 0 0 0 1px var(--w98-dark),
+    inset 2px 2px 0 var(--w98-shadow);
 }
 
 /* title-bar caption buttons (?, _, □, ×) */
@@ -884,8 +901,8 @@ button.w98-btn-default:active {
 
 /* greyed-out label */
 .w98-off {
-  color: #808080;
-  text-shadow: 1px 1px 0 #fff;
+  color: var(--w98-shadow);
+  text-shadow: 1px 1px 0 var(--w98-light);
   cursor: default;
 }
 
@@ -1132,4 +1149,336 @@ button.wa-btn:focus-visible {
     display: none !important;
   }
 }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Night mode: the same Aero world after sunset. Deep navy sky,
+   smoky glass with a soft gloss, aqua and lime that still glow.
+   Toggled by .dark on <html> (lib/theme.ts, components/aero/ThemeToggle.tsx).
+   ═══════════════════════════════════════════════════════════════ */
+.dark {
+  color-scheme: dark;
+
+  --sky-top: #040a22;
+  --sky-mid: #0c1d4d;
+  --sky-low: #183a73;
+  --sky-horizon: #24508a;
+  --grass: #17431b;
+
+  --ink: #e8f3ff;
+  --ink-soft: #b2cbe6;
+  --ink-faint: #8eaacb;
+
+  /* liquids stay vivid; tops brightened a touch so they glow on dark glass */
+  --emerald-1: #c6ff9c;
+  --aqua-1: #b8f6ff;
+
+  --glass-fill-top: rgb(28 44 88 / 0.78);
+  --glass-fill-bottom: rgb(10 20 50 / 0.7);
+  --glass-edge: rgb(150 200 255 / 0.28);
+  --glass-shadow: 0 18px 40px -12px rgb(0 0 10 / 0.7), 0 2px 6px rgb(0 0 20 / 0.4);
+  --glass-highlight: inset 0 1px 0 rgb(200 230 255 / 0.22);
+
+  --w98-face: #4b4f5a;
+  --w98-light: #8d93a1;
+  --w98-hilite: #646a77;
+  --w98-shadow: #2a2d34;
+  --w98-dark: #08090c;
+  --w98-text: #f0f0f0;
+  --w98-well: #141a2c;
+  --w9x-face-c: #474b56;
+  --w9x-shadow-c: #2a2d34;
+
+  --modal-fill: linear-gradient(180deg, rgb(26 42 86 / 0.95), rgb(12 22 54 / 0.93));
+}
+
+.dark ::selection {
+  background: rgb(39 191 232 / 0.45);
+}
+
+@layer components {
+  /* Bliss at night: navy wash over the wallpaper, a few stars, bubbles glow on top */
+  .dark .aero-scene {
+    background-color: #0a1a3c;
+  }
+  .dark .aero-scene::after {
+    background:
+      radial-gradient(1.5px 1.5px at 12% 9%, rgb(255 255 255 / 0.9), transparent),
+      radial-gradient(1px 1px at 27% 18%, rgb(255 255 255 / 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 44% 6%, rgb(200 230 255 / 0.85), transparent),
+      radial-gradient(1px 1px at 61% 14%, rgb(255 255 255 / 0.7), transparent),
+      radial-gradient(2px 2px at 78% 8%, rgb(220 240 255 / 0.9), transparent),
+      radial-gradient(1px 1px at 89% 22%, rgb(255 255 255 / 0.7), transparent),
+      radial-gradient(1px 1px at 35% 28%, rgb(255 255 255 / 0.5), transparent),
+      radial-gradient(1.5px 1.5px at 70% 30%, rgb(255 255 255 / 0.55), transparent),
+      radial-gradient(60% 40% at 82% 4%, rgb(120 170 255 / 0.18), transparent 70%),
+      linear-gradient(180deg, rgb(3 8 32 / 0.86) 0%, rgb(8 22 66 / 0.72) 48%, rgb(4 26 30 / 0.74) 72%, rgb(2 14 12 / 0.8) 100%);
+  }
+  .dark .aero-bubble {
+    z-index: 1;
+    filter: drop-shadow(0 0 6px rgb(90 200 255 / 0.45));
+  }
+
+  .dark .glass::before {
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.04) 28%, transparent 28.5%, transparent 70%, rgb(140 200 255 / 0.06) 100%);
+  }
+
+  .dark .glass-inset {
+    background: linear-gradient(180deg, rgb(40 62 116 / 0.62), rgb(18 32 70 / 0.55));
+    border-color: rgb(150 200 255 / 0.22);
+    box-shadow: 0 2px 8px -2px rgb(0 0 20 / 0.5), inset 0 1px 0 rgb(200 230 255 / 0.16);
+  }
+
+  .dark .window-titlebar {
+    background: linear-gradient(180deg, rgb(110 160 240 / 0.34) 0%, rgb(60 100 190 / 0.24) 50%, rgb(30 60 140 / 0.24) 51%, rgb(50 90 170 / 0.28) 100%);
+    border-bottom-color: rgb(150 200 255 / 0.2);
+    box-shadow: inset 0 -1px 0 rgb(0 0 20 / 0.35);
+  }
+  .dark .window-title {
+    text-shadow: 0 1px 2px rgb(0 0 20 / 0.7), 0 0 12px rgb(90 190 255 / 0.4);
+  }
+
+  /* silver gel becomes smoked glass; aqua / emerald / coral keep their colour */
+  .dark .gel-silver {
+    --g1: #6a7b98;
+    --g2: #3a4865;
+    --g3: #27324b;
+    --glow: rgb(120 190 255 / 0.7);
+    color: #f0f7ff;
+    text-shadow: 0 1px 1px rgb(0 0 20 / 0.7);
+    border-color: rgb(150 190 240 / 0.45);
+  }
+  .dark .gel-silver::after {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.04));
+  }
+
+  .dark .tube {
+    background: linear-gradient(180deg, rgb(4 10 30 / 0.8), rgb(24 40 80 / 0.7) 70%, rgb(30 50 96 / 0.75));
+    border-color: rgb(130 180 240 / 0.4);
+    box-shadow: inset 0 2px 5px rgb(0 0 10 / 0.6), inset 0 -1px 0 rgb(160 200 255 / 0.2), 0 1px 0 rgb(160 200 255 / 0.12);
+  }
+  .dark .tube::after {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04));
+  }
+  .dark .tube-target {
+    background: #f2f8ff;
+    box-shadow: 0 0 0 1px rgb(0 10 40 / 0.8), 0 0 6px rgb(160 220 255 / 0.8);
+  }
+
+  .dark .taskbar {
+    background:
+      linear-gradient(180deg, rgb(140 190 255 / 0.22) 0%, rgb(140 190 255 / 0.05) 48%, rgb(0 0 20 / 0.12) 50%, rgb(0 0 20 / 0.3) 100%),
+      rgb(12 24 56 / 0.88);
+    border-top-color: rgb(150 200 255 / 0.35);
+    box-shadow: 0 -6px 24px rgb(0 0 10 / 0.5), inset 0 1px 0 rgb(200 230 255 / 0.25);
+  }
+  @media (hover: hover) {
+    .dark .task-btn:hover {
+      background: linear-gradient(180deg, rgb(140 190 255 / 0.25), rgb(140 190 255 / 0.08));
+      border-color: rgb(150 200 255 / 0.4);
+      box-shadow: 0 0 14px rgb(80 190 255 / 0.45);
+    }
+  }
+  .dark .task-btn[aria-current="page"] {
+    background: linear-gradient(180deg, rgb(90 180 240 / 0.6), rgb(30 120 200 / 0.5) 50%, rgb(10 80 160 / 0.55) 51%, rgb(40 130 210 / 0.6));
+    border-color: rgb(170 220 255 / 0.6);
+    box-shadow: 0 0 16px rgb(60 190 255 / 0.6), inset 0 1px 0 rgb(220 240 255 / 0.6);
+  }
+
+  .dark .aero-input {
+    background: linear-gradient(180deg, #0c1834, #142450 40%);
+    border-color: rgb(120 170 230 / 0.5);
+    box-shadow: inset 0 1px 3px rgb(0 0 10 / 0.5);
+  }
+  .dark .aero-input::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .dark .aero-range {
+    background: linear-gradient(180deg, rgb(4 10 30 / 0.85), rgb(40 64 110 / 0.85));
+    box-shadow: inset 0 1px 3px rgb(0 0 10 / 0.6);
+  }
+
+  .dark .seg {
+    background: linear-gradient(180deg, rgb(4 10 30 / 0.7), rgb(30 50 96 / 0.7));
+    border-color: rgb(120 170 230 / 0.4);
+    box-shadow: inset 0 1px 3px rgb(0 0 10 / 0.5);
+  }
+
+  /* status pills: tinted glass with bright text, so Safe / Borderline / Below stay apart */
+  .dark .pill {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 20 / 0.4);
+  }
+  .dark .pill-safe {
+    color: #a6f7a0;
+    background: linear-gradient(180deg, rgb(70 210 80 / 0.32), rgb(30 140 40 / 0.3));
+    border-color: rgb(130 240 120 / 0.55);
+  }
+  .dark .pill-ontrack {
+    color: #9fe8ff;
+    background: linear-gradient(180deg, rgb(40 190 235 / 0.32), rgb(10 110 180 / 0.3));
+    border-color: rgb(120 220 255 / 0.55);
+  }
+  .dark .pill-below {
+    color: #ffb999;
+    background: linear-gradient(180deg, rgb(255 130 80 / 0.32), rgb(200 70 40 / 0.3));
+    border-color: rgb(255 160 120 / 0.55);
+  }
+  .dark .pill-none {
+    color: #cdd9e8;
+    background: linear-gradient(180deg, rgb(160 180 210 / 0.22), rgb(100 120 150 / 0.2));
+    border-color: rgb(180 200 225 / 0.4);
+  }
+
+  .dark .dropzone {
+    border-color: rgb(150 200 255 / 0.5);
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgb(60 100 170 / 0.45), rgb(20 40 90 / 0.3)),
+      repeating-linear-gradient(135deg, rgb(140 190 255 / 0.06) 0 10px, transparent 10px 20px);
+  }
+
+  .dark .aero-scroll {
+    scrollbar-color: rgb(39 191 232 / 0.6) rgb(10 20 50 / 0.5);
+  }
+
+  /* Winamp: gunmetal skin, green LCD */
+  .dark .wa-face {
+    background: linear-gradient(180deg, #4e5058, #44464d 30%, #3c3e44);
+    box-shadow:
+      inset 0 0 0 2px #0e0f12,
+      inset 3px 3px 0 #6c6f78,
+      inset -3px -3px 0 #26272c;
+  }
+  .dark .wa-well {
+    background: #0d1210;
+    box-shadow:
+      inset 1px 1px 0 #050607,
+      inset -1px -1px 0 #6c6f78;
+  }
+  .dark .wa-btn {
+    background: linear-gradient(180deg, #5d6069, #44464e);
+    color: #ececec;
+    box-shadow:
+      inset 0 0 0 1px #0e0f12,
+      inset 2px 2px 0 #7b7e88,
+      inset -2px -2px 0 #2a2b30;
+  }
+  .dark button.wa-btn:hover {
+    background: linear-gradient(180deg, #686b75, #4d5058);
+  }
+  .dark button.wa-btn:active {
+    background: #3a3c42;
+    box-shadow:
+      inset 0 0 0 1px #0e0f12,
+      inset 2px 2px 0 #2a2b30,
+      inset -2px -2px 0 #7b7e88;
+  }
+  .dark button.wa-btn:focus-visible {
+    outline-color: #ececec;
+  }
+  .dark .wa-btn.w98-off {
+    color: #2a2b30;
+    text-shadow: 1px 1px 0 #6c6f78;
+  }
+
+  /* glossy sun / moon orb in the taskbar tray */
+  .theme-orb {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #fff7c2;
+    background:
+      radial-gradient(circle at 50% 22%, rgb(255 255 255 / 0.95) 0 16%, rgb(255 255 255 / 0) 46%),
+      radial-gradient(circle at 50% 115%, #ffe37a 0%, #ffb52e 45%, #f07d12 100%);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 1px rgb(180 90 0 / 0.35), 0 0 12px rgb(255 190 60 / 0.75), inset 0 -3px 6px rgb(160 60 0 / 0.35);
+    cursor: pointer;
+    transition: filter 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+  }
+  .theme-orb svg {
+    filter: drop-shadow(0 1px 1px rgb(150 60 0 / 0.7));
+  }
+  .dark .theme-orb {
+    color: #f3f7ff;
+    background:
+      radial-gradient(circle at 50% 22%, rgb(255 255 255 / 0.55) 0 14%, rgb(255 255 255 / 0) 44%),
+      radial-gradient(circle at 50% 115%, #4d7cff 0%, #2a3fb8 50%, #121a5c 100%);
+    border-color: rgb(170 200 255 / 0.7);
+    box-shadow: 0 0 0 1px rgb(0 0 30 / 0.5), 0 0 12px rgb(110 150 255 / 0.7), inset 0 -3px 6px rgb(0 0 30 / 0.5);
+  }
+  .dark .theme-orb svg {
+    filter: drop-shadow(0 0 3px rgb(200 220 255 / 0.9));
+  }
+  @media (hover: hover) {
+    .theme-orb:hover {
+      filter: brightness(1.1) saturate(1.1);
+    }
+  }
+  .theme-orb:active {
+    transform: scale(0.92);
+  }
+  .theme-orb:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+/* One-off colours written straight into components, re-tinted for the night sky.
+   Same layer as the utilities, with higher specificity, so they win in dark mode only. */
+@layer utilities {
+  /* status text: Below = coral, Safe = lime, Borderline/info = aqua, warnings = amber */
+  .dark .text-\[\#c8411f\] { color: #ff9b78; }
+  .dark .text-\[\#a83a18\],
+  .dark .text-\[\#a3200a\] { color: #ffab8c; }
+  .dark .text-\[\#12922a\],
+  .dark .text-\[\#2d8a1c\] { color: #74e77e; }
+  .dark .text-\[\#0b6b17\] { color: #8cf393; }
+  .dark .text-\[\#0784bd\],
+  .dark .text-\[\#0b6a96\] { color: #6fd5ff; }
+  .dark .text-\[\#7a5200\],
+  .dark .text-\[\#9a6200\],
+  .dark .text-\[\#b5651d\] { color: #ffd37e; }
+
+  /* tinted note / warning / error boxes */
+  .dark .bg-\[\#fff3ea\]\/90 { background-color: rgb(255 120 70 / 0.16); }
+  .dark .border-\[\#ffc9a8\] { border-color: rgb(255 150 110 / 0.5); }
+  .dark .bg-\[\#fff4cc\],
+  .dark .bg-\[\#fff4cc\]\/70,
+  .dark .bg-\[\#fff4cc\]\/80,
+  .dark .\!bg-\[\#fff4cc\],
+  .dark .hover\:bg-\[\#fff4cc\]:hover { background-color: rgb(255 196 60 / 0.2) !important; }
+  .dark .bg-\[\#ffe6da\],
+  .dark .bg-\[\#ffe6da\]\/70,
+  .dark .\!bg-\[\#ffe6da\] { background-color: rgb(255 110 70 / 0.22) !important; }
+
+  /* frosted white washes become faint light-on-dark washes */
+  .dark .bg-white\/40 { background-color: rgb(160 200 255 / 0.06); }
+  .dark .bg-white\/60,
+  .dark .bg-white\/70,
+  .dark .bg-white\/80 { background-color: rgb(160 200 255 / 0.12); }
+  .dark .hover\:bg-white\/60:hover,
+  .dark .hover\:bg-white\/70:hover,
+  .dark .hover\:bg-white\/80:hover,
+  .dark .hover\:bg-sky-50:hover { background-color: rgb(160 200 255 / 0.18); }
+  .dark .bg-\[\#eef8ff\] { background-color: #18294f; }
+  .dark .bg-\[\#f4fbff\] { background-color: #14223f; }
+
+  .dark .border-sky-200\/70,
+  .dark .divide-sky-200\/70 > :not(:last-child) { border-color: rgb(140 190 255 / 0.18); }
+  .dark .border-sky-300,
+  .dark .border-sky-300\/80 { border-color: rgb(120 180 240 / 0.42); }
+  .dark .border-white\/80 { border-color: rgb(150 200 255 / 0.2); }
+
+  /* Win98 / Winamp text */
+  .dark .text-black { color: var(--w98-text); }
+  .dark .text-black\/25 { color: rgb(255 255 255 / 0.22); }
+  .dark .text-\[\#333\] { color: #c9ced8; }
+  .dark .text-\[\#141414\] { color: #9dff9d; }
+  .dark .w9x-legend.bg-white { background-color: var(--w98-well); }
+  .dark .\!bg-\[\#9f9ea3\] { background-color: #0d1210 !important; }
+  .dark .\!bg-\[linear-gradient\(180deg\,\#d4e6f6\,\#a9cbe9\)\] { background-image: linear-gradient(180deg, #8fb6dc, #5b86b3) !important; }
 }

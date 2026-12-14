@@ -7,6 +7,7 @@ import { MAX_WEEKS, useSim } from "@/lib/sim";
 import { useStore } from "@/lib/store";
 import type { ViewId } from "@/lib/types";
 import { Art } from "./Art";
+import { ThemeToggle } from "./ThemeToggle";
 import { WmpController } from "./WmpController";
 
 export const NAV: { id: ViewId; label: string; short: string; art: ArtName }[] = [
@@ -81,7 +82,10 @@ export function Taskbar({ view, onNavigate }: { view: ViewId; onNavigate: (v: Vi
       {/* Media player: target slider + simulator week transport */}
       <div className="flex shrink-0 items-center justify-center gap-2 pt-1.5 sm:pt-0">
         <WmpController height={58} onTransport={toSimulator} />
-        <div className="glass-inset px-2 py-1 md:hidden">{readout}</div>
+        <div className="glass-inset flex items-center gap-2 px-2 py-1 md:hidden">
+          {readout}
+          <ThemeToggle />
+        </div>
       </div>
 
       <div className="glass-inset hidden shrink-0 items-center gap-3 px-3 py-1.5 md:flex">
@@ -93,6 +97,7 @@ export function Taskbar({ view, onNavigate }: { view: ViewId; onNavigate: (v: Vi
           </div>
         )}
         <Clock />
+        <ThemeToggle />
       </div>
     </nav>
   );

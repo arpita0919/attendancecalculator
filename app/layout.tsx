@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Open_Sans, VT323 } from "next/font/google";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const aero = Open_Sans({
@@ -20,12 +21,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3c9cf0",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#3c9cf0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1638" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${aero.variable} ${lcd.variable} h-full antialiased`}>
+    <html lang="en" className={`${aero.variable} ${lcd.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Picks day or night before first paint, so the page never flashes the wrong sky. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );
