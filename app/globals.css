@@ -1376,9 +1376,10 @@ button.wa-btn:focus-visible {
   .dark button.wa-btn:focus-visible {
     outline-color: #ececec;
   }
+  /* greyed-out Shuffle / Rep: dimmer than live labels (#ececec) but still readable on gunmetal (3.6–5.3:1) */
   .dark .wa-btn.w98-off {
-    color: #2a2b30;
-    text-shadow: 1px 1px 0 #6c6f78;
+    color: #c0c3ca;
+    text-shadow: 1px 1px 0 #1f2024;
   }
   /* visualiser screen: dim the icy-blue art so it stops glowing at night (its text goes light via dark: utilities) */
   .dark .wa-screen {
