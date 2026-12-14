@@ -43,14 +43,51 @@ function write(next: Streak) {
   listeners.forEach((l) => l());
 }
 
-export function recordMark(present: boolean) {
-  const s = read();
+/** The streak after one more Present / Absent tap. */
+export function stepStreak(s: Streak, present: boolean): Streak {
   const current = present ? s.current + 1 : 0;
-  write({ current, best: Math.max(s.best, current), history: [...s.history, present ? 1 : 0].slice(-40) as (0 | 1)[] });
+  return { current, best: Math.max(s.best, current), history: [...s.history, present ? 1 : 0].slice(-40) as (0 | 1)[] };
+}
+
+/**
+ * Recent taps, oldest first, each with the streak as it stood just before it, so any one of them
+ * can be taken back even after later taps. In memory only: the Undo toasts don't outlive the page.
+ */
+const recent: { id: number; before: Streak; present: boolean }[] = [];
+let nextMarkId = 1;
+
+/** Records a tap and returns its id for undoMark. */
+export function recordMark(present: boolean): number {
+  const before = read();
+  const id = nextMarkId++;
+  recent.push({ id, before, present });
+  if (recent.length > 20) recent.shift();
+  write(stepStreak(before, present));
+  return id;
+}
+
+/** Takes back one tap: rewinds to just before it and replays the taps that came after. */
+export function undoMark(id: number): boolean {
+  const i = recent.findIndex((m) => m.id === id);
+  if (i < 0) return false;
+  let s = recent[i].before;
+  recent.splice(i, 1);
+  for (const m of recent.slice(i)) {
+    m.before = s;
+    s = stepStreak(s, m.present);
+  }
+  write(s);
+  return true;
 }
 
 export function resetStreak() {
+  recent.length = 0;
   write(EMPTY);
+}
+
+/** The streak right now, outside React. */
+export function getStreak(): Streak {
+  return read();
 }
 
 export function useStreak(): Streak {

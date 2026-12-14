@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { buildRecoveryPlan, fmtDate, fmtPct, overallStats, startOfToday, subjectKey, subjectStats, type Health } from "@/lib/attendance";
+import { applyMark, buildRecoveryPlan, fmtDate, fmtPct, overallStats, startOfToday, subjectKey, subjectStats, type Health } from "@/lib/attendance";
 import { BUDDY_ART, BUDDY_LABEL, buddyMood, bufferBadge, type BuddyMood } from "@/lib/buddy";
 import { useStore } from "@/lib/store";
-import { recordMark, useStreak } from "@/lib/streak";
+import { recordMark, undoMark, useStreak } from "@/lib/streak";
 import type { SubjectRecord, ViewId } from "@/lib/types";
 import { Art } from "../aero/Art";
 import { GelButton } from "../aero/GelButton";
@@ -85,9 +85,19 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
       : `${overall.skips} SAFE SKIPS LEFT OVERALL`;
 
   const viewIdx = NAV.findIndex((n) => n.id === "dashboard");
-  const mark = (id: string, present: boolean) => {
-    setSubjects((list) => list.map((x) => (x.id === id ? { ...x, attended: x.attended + (present ? 1 : 0), total: x.total + 1 } : x)));
-    recordMark(present);
+  const mark = (id: string, name: string, present: boolean) => {
+    setSubjects((list) => applyMark(list, id, present));
+    const markId = recordMark(present);
+    // A mis-tap shouldn't cost a lecture: offer to take this exact tap back (counts and streak).
+    toast(`${name}: marked ${present ? "Present" : "Absent"}.`, "info", {
+      action: {
+        label: "Undo",
+        onClick: () => {
+          setSubjects((list) => applyMark(list, id, present, true));
+          undoMark(markId);
+        },
+      },
+    });
   };
 
   return (
@@ -240,10 +250,10 @@ export function Dashboard({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
                         )}
                       </div>
                       <div className="flex gap-1.5">
-                        <GelButton size="sm" tone="emerald" aria-label={`Mark one ${s.name} lecture attended`} onClick={() => mark(id, true)} icon={<InlineGlyph glyph="plus" size={12} />}>
+                        <GelButton size="sm" tone="emerald" aria-label={`Mark one ${s.name} lecture attended`} onClick={() => mark(id, s.name, true)} icon={<InlineGlyph glyph="plus" size={12} />}>
                           Present
                         </GelButton>
-                        <GelButton size="sm" tone="coral" aria-label={`Mark one ${s.name} lecture missed`} onClick={() => mark(id, false)} icon={<InlineGlyph glyph="minus" size={12} />}>
+                        <GelButton size="sm" tone="coral" aria-label={`Mark one ${s.name} lecture missed`} onClick={() => mark(id, s.name, false)} icon={<InlineGlyph glyph="minus" size={12} />}>
                           Absent
                         </GelButton>
                       </div>

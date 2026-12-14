@@ -45,6 +45,23 @@ export function health(attended: number, total: number, targetPct: number): Heal
   return "ontrack";
 }
 
+/**
+ * One Present (+1 attended, +1 total) or Absent (+1 total) tap on a subject. With undo, takes that
+ * same tap back, never pushing counts below zero; a subject that has since been deleted is left alone.
+ */
+export function applyMark(list: SubjectRecord[], id: string, present: boolean, undo = false): SubjectRecord[] {
+  const d = undo ? -1 : 1;
+  return list.map((x) =>
+    x.id !== id
+      ? x
+      : {
+          ...x,
+          total: Math.max(0, x.total + d),
+          attended: Math.min(Math.max(0, x.total + d), Math.max(0, x.attended + (present ? d : 0))),
+        },
+  );
+}
+
 export function fmtPct(p: number, digits = 1): string {
   return `${p.toFixed(digits).replace(/\.0+$/, "")}%`;
 }
