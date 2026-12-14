@@ -660,22 +660,35 @@ body {
   animation: toast-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* "Reduce motion" on the device: nothing floats, spins, scrolls or slides. */
 @media (prefers-reduced-motion: reduce) {
+  /* Catch-all, so motion added later is covered too: every animation and transition finishes at once
+     (sliders and fills jump to their value, presses don't scale, windows and toasts just appear). */
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  /* Looping decoration stops outright, resting in its natural pose rather than on its last frame. */
   .cd-spin,
   .mascot,
   .aero-bubble,
   .tube-liquid,
-  .orb-wave {
+  .orb-wave,
+  .marquee,
+  .window-in,
+  .toast-in {
     animation: none !important;
   }
+  /* bubbles stay as still glass dots scattered across the sky instead of rising */
   .aero-bubble {
     opacity: 0.6;
     bottom: auto;
     top: var(--rest-top, 40%);
-  }
-  .window-in,
-  .toast-in {
-    animation: none;
   }
 }
 
