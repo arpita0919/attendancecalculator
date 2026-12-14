@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { percent, sortSlots, subjectKey, uid } from "@/lib/attendance";
 import { useStore } from "@/lib/store";
 import { DAYS, type DayName, type SubjectRecord, type TimetableSlot } from "@/lib/types";
@@ -13,15 +13,25 @@ import { Window } from "../aero/Window";
 import { useToast } from "../aero/Toast";
 import { DeleteSubject } from "./DeleteSubject";
 
-const CHIP_HUES = [
-  ["#e2f9ff", "#9fe3f7", "#0b7fb0"],
-  ["#eaffd9", "#b4ee8e", "#2d8a1c"],
-  ["#efe8ff", "#c6b8fb", "#5641c4"],
-  ["#fff0e0", "#ffc89a", "#b8521f"],
-  ["#e6f1ff", "#a9cbff", "#1f5bb8"],
-  ["#fff9d6", "#f6e27a", "#8a6d00"],
-  ["#ffe6f2", "#f9b4d4", "#a83270"],
-] as const;
+/** [gradient top, gradient bottom, ink] per subject hue: pastel glass by day, deeper jewel tones by night. */
+type ChipTone = readonly [top: string, bottom: string, ink: string];
+const CHIP_HUES: readonly { day: ChipTone; night: ChipTone }[] = [
+  { day: ["#e2f9ff", "#9fe3f7", "#0b7fb0"], night: ["#123f52", "#0d5a6e", "#a6e9fb"] },
+  { day: ["#eaffd9", "#b4ee8e", "#2d8a1c"], night: ["#1f4224", "#2a5a2a", "#bdf0a0"] },
+  { day: ["#efe8ff", "#c6b8fb", "#5641c4"], night: ["#2e2756", "#3e3275", "#d3c9ff"] },
+  { day: ["#fff0e0", "#ffc89a", "#b8521f"], night: ["#4d2c18", "#6a3a1d", "#ffcfa8"] },
+  { day: ["#e6f1ff", "#a9cbff", "#1f5bb8"], night: ["#18325a", "#20457a", "#b9d4ff"] },
+  { day: ["#fff9d6", "#f6e27a", "#8a6d00"], night: ["#453c12", "#5e5116", "#f4e49a"] },
+  { day: ["#ffe6f2", "#f9b4d4", "#a83270"], night: ["#4d1f37", "#6a2a4b", "#f8bfdb"] },
+];
+
+/** Both tones as CSS variables; the chip's day/dark utilities pick which set to paint. */
+function chipVars({ day, night }: (typeof CHIP_HUES)[number]): CSSProperties {
+  return {
+    "--chip-top": day[0], "--chip-bottom": day[1], "--chip-ink": day[2], "--chip-edge": `${day[2]}66`,
+    "--chip-top-n": night[0], "--chip-bottom-n": night[1], "--chip-ink-n": night[2], "--chip-edge-n": `${night[2]}40`,
+  } as CSSProperties;
+}
 
 export function hueFor(name: string) {
   let h = 0;
@@ -82,15 +92,14 @@ export function Timetable() {
                 </h3>
                 <ul className="flex flex-1 flex-col gap-1.5">
                   {list.map((s) => {
-                    const [a, b, c] = hueFor(s.subject);
                     return (
                       <li key={s.id}>
                         <button
                           type="button"
                           {...dragProps({ kind: "slot", id: s.id, label: `${d} ${s.startTime} ${s.subject}` })}
                           onClick={() => setEditing(s)}
-                          className="relative w-full overflow-hidden rounded-lg border px-2.5 py-2 text-left shadow-[inset_0_1px_0_#fff,0_1px_3px_rgb(0_40_90/0.2)] transition-[box-shadow,transform] hover:shadow-[inset_0_1px_0_#fff,0_0_12px_rgb(80_200_255/0.6)] active:scale-[0.98]"
-                          style={{ background: `linear-gradient(180deg, ${a}, ${b})`, borderColor: `${c}66`, color: c }}
+                          className="relative w-full overflow-hidden rounded-lg border border-(--chip-edge) bg-[linear-gradient(180deg,var(--chip-top),var(--chip-bottom))] px-2.5 py-2 text-left text-(--chip-ink) shadow-[inset_0_1px_0_#fff,0_1px_3px_rgb(0_40_90/0.2)] transition-[box-shadow,transform] hover:shadow-[inset_0_1px_0_#fff,0_0_12px_rgb(80_200_255/0.6)] active:scale-[0.98] dark:border-(--chip-edge-n) dark:bg-[linear-gradient(180deg,var(--chip-top-n),var(--chip-bottom-n))] dark:text-(--chip-ink-n) dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_3px_rgb(0_0_0/0.4)] dark:hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_0_10px_rgb(80_200_255/0.35)]"
+                          style={chipVars(hueFor(s.subject))}
                           aria-label={`Edit ${s.subject}, ${d} ${s.startTime}`}
                         >
                           <span className="block text-[0.7rem] font-semibold tabular-nums opacity-80">
