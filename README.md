@@ -11,8 +11,16 @@ with no account, API key or server — lets you fix anything it misread, and the
 - a day-by-day **recovery checklist** that walks your real timetable forward (skipping Sundays, optional Saturdays and your holidays),
 - **safe bunk days**, the **safest individual lectures to skip**, and a live **what-if simulator**.
 
-Everything is stored in `localStorage`; use Export / Import JSON on the Upload & Setup screen to back it up.
-The app is fully static (no API routes).
+Everything is stored in `localStorage`; use **Export** / **Import** (on the Dashboard or Upload & Sync) to back up
+your timetable, attendance, settings and streak as a JSON file. The app is fully static (no API routes).
+
+## Screenshots
+
+The Dashboard with the built-in sample semester, by day and by night (the sun/moon orb in the taskbar tray switches).
+
+![Dashboard in day mode: Bliss sky, glass windows, Winamp overall meter and subject cards](docs/screenshots/dashboard-light.webp)
+
+![Dashboard in night mode: navy starry sky, smoky glass, gunmetal Winamp with green LCD](docs/screenshots/dashboard-dark.webp)
 
 ## Run it
 
