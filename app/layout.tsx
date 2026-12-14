@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Open_Sans, VT323 } from "next/font/google";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const aero = Open_Sans({
@@ -20,10 +20,11 @@ export const metadata: Metadata = {
   description: "Frutiger Aero attendance calculator: recovery plans, safe skips and what-if simulations from your timetable and ERP screenshots.",
 };
 
+// OS-based defaults for the first parse; the head script and the toggle then repaint them to the chosen skin.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#3c9cf0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1638" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 

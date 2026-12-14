@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { nextTheme, resolveTheme, THEME_KEY, type Theme } from "@/lib/theme";
+import { applyThemeColor, nextTheme, resolveTheme, THEME_KEY, type Theme } from "@/lib/theme";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 const listeners = new Set<() => void>();
@@ -14,6 +14,7 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  applyThemeColor(document, theme);
   listeners.forEach((l) => l());
 }
 

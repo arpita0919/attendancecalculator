@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextTheme, parseTheme, resolveTheme, THEME_INIT_SCRIPT, THEME_KEY } from "./theme";
+import { applyThemeColor, nextTheme, parseTheme, resolveTheme, THEME_COLORS, THEME_INIT_SCRIPT, THEME_KEY } from "./theme";
 
 describe("theme preference", () => {
   it("follows the OS when nothing is saved", () => {
@@ -28,12 +28,31 @@ describe("theme preference", () => {
       for (const prefersDark of [true, false]) {
         const classes = new Set<string>();
         const root = { classList: { toggle: (c: string, on: boolean) => (on ? classes.add(c) : classes.delete(c)) }, style: { colorScheme: "" } };
+        const metas = [fakeMeta(THEME_COLORS.light), fakeMeta(THEME_COLORS.dark)];
         const run = new Function("localStorage", "matchMedia", "document", THEME_INIT_SCRIPT);
-        run({ getItem: (k: string) => (k === THEME_KEY ? saved : null) }, () => ({ matches: prefersDark }), { documentElement: root });
+        run({ getItem: (k: string) => (k === THEME_KEY ? saved : null) }, () => ({ matches: prefersDark }), {
+          documentElement: root,
+          querySelectorAll: () => metas,
+        });
         const want = resolveTheme(saved, prefersDark);
         expect(classes.has("dark")).toBe(want === "dark");
         expect(root.style.colorScheme).toBe(want);
+        expect(metas.map((m) => m.content)).toEqual([THEME_COLORS[want], THEME_COLORS[want]]);
       }
     }
   });
+
+  it("points every theme-color meta at the chosen skin", () => {
+    const metas = [fakeMeta(THEME_COLORS.light), fakeMeta(THEME_COLORS.dark)];
+    const doc = { querySelectorAll: (sel: string) => (sel === 'meta[name="theme-color"]' ? metas : []) };
+    applyThemeColor(doc as unknown as Document, "dark");
+    expect(metas.map((m) => m.content)).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+    applyThemeColor(doc as unknown as Document, "light");
+    expect(metas.map((m) => m.content)).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+  });
 });
+
+function fakeMeta(content: string) {
+  const meta = { content, setAttribute: (name: string, value: string) => void (name === "content" && (meta.content = value)) };
+  return meta;
+}
